@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
  */
 object AppIcons {
     val AccessTime: ImageVector get() = Icons.Outlined.AccessTime
+    val AcUnit: ImageVector get() = Icons.Outlined.AcUnit
     val AccountBalance: ImageVector get() = Icons.Outlined.AccountBalance
     val AccountBalanceWallet: ImageVector get() = Icons.Outlined.AccountBalanceWallet
     val Add: ImageVector get() = Icons.Outlined.Add

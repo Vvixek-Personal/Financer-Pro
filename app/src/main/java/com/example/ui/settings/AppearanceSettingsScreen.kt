@@ -310,73 +310,40 @@ fun AppearanceScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text("Compact Dashboard Layout", fontWeight = FontWeight.Bold, color = SleekTextPrimary)
-                            Text("Displays tighter card padding for more data visibility", style = MaterialTheme.typography.bodySmall, color = SleekTextSecondary)
-                        }
-                        Switch(checked = isCompact, onCheckedChange = { viewModel.toggleCompactLayout(it) })
-                    }
-
+                    AppearanceSwitchRow(
+                        title = "Compact layout",
+                        subtitle = "Tighter spacing so more fits on screen",
+                        checked = isCompact,
+                        onCheckedChange = { viewModel.toggleCompactLayout(it) }
+                    )
                     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = SleekBorder)
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text("Enable Fluid Animations", fontWeight = FontWeight.Bold, color = SleekTextPrimary)
-                            Text("Smooth transitions and fluid budget indicators", style = MaterialTheme.typography.bodySmall, color = SleekTextSecondary)
-                        }
-                        Switch(checked = isAnim, onCheckedChange = { viewModel.toggleAnimationEnabled(it) })
-                    }
-
+                    AppearanceSwitchRow(
+                        title = "Animations",
+                        subtitle = "Smooth transitions, the streak flame and progress bars",
+                        checked = isAnim,
+                        onCheckedChange = { viewModel.toggleAnimationEnabled(it) }
+                    )
                     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = SleekBorder)
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text("Card Glow & Shimmer Effects", fontWeight = FontWeight.Bold, color = SleekTextPrimary)
-                            Text("Lively glowing borders on cards and active milestones", style = MaterialTheme.typography.bodySmall, color = SleekTextSecondary)
-                        }
-                        Switch(checked = isCardGlow, onCheckedChange = { viewModel.toggleCardGlow(it) })
-                    }
-
+                    AppearanceSwitchRow(
+                        title = "Glow effects",
+                        subtitle = "Soft light around the streak flame, the active tab and goal celebrations",
+                        checked = isCardGlow,
+                        onCheckedChange = { viewModel.toggleCardGlow(it) }
+                    )
                     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = SleekBorder)
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text("Haptic Touch Feedback", fontWeight = FontWeight.Bold, color = SleekTextPrimary)
-                            Text("Tactile micro-vibrations on button taps & operations", style = MaterialTheme.typography.bodySmall, color = SleekTextSecondary)
-                        }
-                        Switch(checked = isHaptics, onCheckedChange = { viewModel.toggleHaptics(it) })
-                    }
-
+                    AppearanceSwitchRow(
+                        title = "Haptic feedback",
+                        subtitle = "Small vibrations when you tap buttons",
+                        checked = isHaptics,
+                        onCheckedChange = { viewModel.toggleHaptics(it) }
+                    )
                     HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = SleekBorder)
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text("High Contrast Mode", fontWeight = FontWeight.Bold, color = SleekTextPrimary)
-                            Text("Sharpened borders and high-visibility content edges", style = MaterialTheme.typography.bodySmall, color = SleekTextSecondary)
-                        }
-                        Switch(checked = isHighContrast, onCheckedChange = { viewModel.toggleHighContrast(it) })
-                    }
+                    AppearanceSwitchRow(
+                        title = "High contrast",
+                        subtitle = "Stronger borders and edges for easier reading",
+                        checked = isHighContrast,
+                        onCheckedChange = { viewModel.toggleHighContrast(it) }
+                    )
                 }
             }
 

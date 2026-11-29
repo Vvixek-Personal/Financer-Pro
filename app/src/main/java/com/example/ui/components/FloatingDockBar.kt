@@ -161,6 +161,7 @@ private fun DockTile(
         label = "containerBgAnim"
     )
 
+    val glowEnabled = LocalGlowEffectsEnabled.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -192,6 +193,9 @@ private fun DockTile(
                 .clip(CircleShape)
                 .background(
                     when {
+                        isSelected && !glowEnabled -> Brush.linearGradient(
+                            colors = listOf(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.14f))
+                        )
                         isSelected -> Brush.radialGradient(
                             colors = listOf(Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.02f))
                         )

@@ -85,7 +85,12 @@ fun DashboardTab(
     val budgetWarningThresholdPercent by viewModel.budgetWarningThresholdPercent.collectAsStateWithLifecycle()
     val profileImageUri by viewModel.userProfileImageUri.collectAsStateWithLifecycle()
     val currentStreak by viewModel.currentStreak.collectAsStateWithLifecycle()
+    val streakSnapshot by viewModel.streakSnapshot.collectAsStateWithLifecycle()
+    val streakRule by viewModel.streakRule.collectAsStateWithLifecycle()
+    val showDashboardStreak by viewModel.showDashboardStreak.collectAsStateWithLifecycle()
     val showStreakDialog by viewModel.showStreakDialog.collectAsStateWithLifecycle()
+    val insightsOnDashboard by viewModel.insightsOnDashboard.collectAsStateWithLifecycle()
+    val moneyInsights by viewModel.moneyInsights.collectAsStateWithLifecycle()
     val isAppLocked by viewModel.isAppLocked.collectAsStateWithLifecycle()
     val appPin by viewModel.appPin.collectAsStateWithLifecycle()
     val biometricEnabled by viewModel.biometricEnabled.collectAsStateWithLifecycle()
@@ -120,10 +125,16 @@ fun DashboardTab(
     var showQuickConvertDialog by remember { mutableStateOf(false) }
     var showAdjustBudgetDialog by remember { mutableStateOf(false) }
 
-    if (showStreakDialog && !isLocked) {
+    // Wait for the first-run name prompt to be answered so two dialogs never stack.
+    if (showStreakDialog && !isLocked && !userName.isNullOrBlank()) {
         DailyStreakCelebrationDialog(
-            streakCount = currentStreak,
-            onDismiss = { viewModel.dismissStreakDialog() }
+            snapshot = streakSnapshot,
+            streakRule = streakRule,
+            onDismiss = { viewModel.dismissStreakDialog() },
+            onOpenSettings = {
+                viewModel.dismissStreakDialog()
+                onOpenSettingsSubScreen(SettingsSubScreen.StreakInsights)
+            }
         )
     }
 
@@ -388,7 +399,7 @@ fun DashboardTab(
                         color = SleekTextSecondary
                     )
                     Text(
-                        text = userName ?: "User",
+                        text = userName?.takeIf { it.isNotBlank() } ?: "User",
                         style = MaterialTheme.typography.titleMedium,
                         color = SleekTextPrimary,
                         fontWeight = FontWeight.Bold
@@ -434,12 +445,15 @@ fun DashboardTab(
                     }
                 }
 
-                // 🔥 Streak Flame Logo (replaces text pill as requested)
-                StreakFlameLogo(
-                    streakCount = currentStreak,
-                    onClick = { viewModel.triggerShowStreakDialog() },
-                    modifier = Modifier.testTag("dashboard_streak_flame_badge")
-                )
+                // 🔥 Live streak flame — cools down and shows a dot while today is still open.
+                if (showDashboardStreak) {
+                    StreakFlameLogo(
+                        streakCount = streakSnapshot.current,
+                        atRisk = streakSnapshot.atRisk,
+                        onClick = { viewModel.triggerShowStreakDialog() },
+                        modifier = Modifier.testTag("dashboard_streak_flame_badge")
+                    )
+                }
 
                 if (com.example.data.UiPrefs.quickAddEnabled) IconButton(
                     onClick = onAddExpenseClick,
@@ -679,16 +693,26 @@ fun DashboardTab(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 💡 1. Daily Smart Financial Insight
-        DailyFinancialInsightWidget(
-            thisMonthIncome = thisMonthIncomeTotal,
-            thisMonthExpense = thisMonthTotal,
-            monthlyBudget = monthlyBudget,
-            streakCount = currentStreak,
-            currencySymbol = currencySymbol
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
+        // 💡 1. Money insights — ranked, on-device observations about real spending.
+        if (insightsOnDashboard && moneyInsights.isNotEmpty()) {
+            com.example.ui.insights.MoneyInsightsCard(
+                insights = moneyInsights,
+                onAction = { action ->
+                    when (action) {
+                        com.example.ui.insights.InsightAction.ADD_TRANSACTION -> onAddExpenseClick()
+                        com.example.ui.insights.InsightAction.OPEN_BUDGETS -> onOpenSettingsSubScreen(SettingsSubScreen.Budgets)
+                        com.example.ui.insights.InsightAction.OPEN_GOALS -> onOpenSettingsSubScreen(SettingsSubScreen.SavingsGoals)
+                        com.example.ui.insights.InsightAction.OPEN_ANALYTICS -> onNavigateToAnalytics()
+                        com.example.ui.insights.InsightAction.OPEN_BILLS -> onOpenSettingsSubScreen(SettingsSubScreen.Bills)
+                        com.example.ui.insights.InsightAction.OPEN_CATEGORIES -> onOpenSettingsSubScreen(SettingsSubScreen.CategoriesTags)
+                        com.example.ui.insights.InsightAction.NONE -> Unit
+                    }
+                },
+                onDismiss = { id -> viewModel.dismissInsight(id) },
+                onOpenSettings = { onOpenSettingsSubScreen(SettingsSubScreen.StreakInsights) }
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+        }
 
         // ⚡ 2. Quick Shortcuts Feed (Non-repeating 1-tap actions + "More" to open All Shortcuts Launcher)
         QuickServicesCategorySection(

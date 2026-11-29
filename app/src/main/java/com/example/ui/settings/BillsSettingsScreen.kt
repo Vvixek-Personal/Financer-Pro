@@ -104,14 +104,14 @@ fun BillsSettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
             // ================= SECTION 1: Bills Preferences =================
-            BillsSettingSectionCard(
+            SettingsSectionCard(
                 sectionIcon = AppIcons.AccountBalanceWallet,
                 sectionIconBg = Color(0xFFEFF0FE),
                 sectionIconTint = Color(0xFF4F46E5),
                 title = "Bills Preferences",
                 subtitle = "Configure how bills are handled in the app"
             ) {
-                BillsSettingItemRow(
+                SettingsItemRow(
                     icon = AppIcons.CalendarToday,
                     iconBg = Color(0xFFEBF5FF),
                     iconTint = Color(0xFF2563EB),
@@ -128,7 +128,7 @@ fun BillsSettingsScreen(
 
                 HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
 
-                BillsSettingItemRow(
+                SettingsItemRow(
                     icon = AppIcons.CalendarMonth,
                     iconBg = Color(0xFFECFDF5),
                     iconTint = Color(0xFF059669),
@@ -145,7 +145,7 @@ fun BillsSettingsScreen(
 
                 HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
 
-                BillsSettingItemRow(
+                SettingsItemRow(
                     icon = AppIcons.Sell,
                     iconBg = Color(0xFFFEF3C7),
                     iconTint = Color(0xFFD97706),
@@ -162,7 +162,7 @@ fun BillsSettingsScreen(
 
                 HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
 
-                BillsSettingSwitchRow(
+                SettingsSwitchRow(
                     icon = AppIcons.TaskAlt,
                     iconBg = Color(0xFFF3E8FF),
                     iconTint = Color(0xFF9333EA),
@@ -174,7 +174,7 @@ fun BillsSettingsScreen(
 
                 HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
 
-                BillsSettingItemRow(
+                SettingsItemRow(
                     icon = AppIcons.Archive,
                     iconBg = Color(0xFFFEE2E2),
                     iconTint = Color(0xFFDC2626),
@@ -191,14 +191,14 @@ fun BillsSettingsScreen(
             }
 
             // ================= SECTION 2: Upcoming Bills =================
-            BillsSettingSectionCard(
+            SettingsSectionCard(
                 sectionIcon = AppIcons.FormatListBulleted,
                 sectionIconBg = Color(0xFFE0F2FE),
                 sectionIconTint = Color(0xFF0284C7),
                 title = "Upcoming Bills",
                 subtitle = "Control how upcoming bills are shown"
             ) {
-                BillsSettingSwitchRow(
+                SettingsSwitchRow(
                     icon = AppIcons.GridView,
                     iconBg = Color(0xFFFFEDD5),
                     iconTint = Color(0xFFEA580C),
@@ -210,7 +210,7 @@ fun BillsSettingsScreen(
 
                 HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
 
-                BillsSettingItemRow(
+                SettingsItemRow(
                     icon = AppIcons.DateRange,
                     iconBg = Color(0xFFF3E8FF),
                     iconTint = Color(0xFF9333EA),
@@ -227,7 +227,7 @@ fun BillsSettingsScreen(
 
                 HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
 
-                BillsSettingItemRow(
+                SettingsItemRow(
                     icon = AppIcons.SwapVert,
                     iconBg = Color(0xFFEBF5FF),
                     iconTint = Color(0xFF2563EB),
@@ -244,14 +244,14 @@ fun BillsSettingsScreen(
             }
 
             // ================= SECTION 3: Bill Management =================
-            BillsSettingSectionCard(
+            SettingsSectionCard(
                 sectionIcon = AppIcons.SnippetFolder,
                 sectionIconBg = Color(0xFFDCFCE7),
                 sectionIconTint = Color(0xFF16A34A),
                 title = "Bill Management",
                 subtitle = "Manage how bills are organized and displayed"
             ) {
-                BillsSettingItemRow(
+                SettingsItemRow(
                     icon = AppIcons.FilterList,
                     iconBg = Color(0xFFCFFAFE),
                     iconTint = Color(0xFF0891B2),
@@ -268,7 +268,7 @@ fun BillsSettingsScreen(
 
                 HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
 
-                BillsSettingSwitchRow(
+                SettingsSwitchRow(
                     icon = AppIcons.AccessTime,
                     iconBg = Color(0xFFFEE2E2),
                     iconTint = Color(0xFFDC2626),
@@ -280,7 +280,7 @@ fun BillsSettingsScreen(
 
                 HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
 
-                BillsSettingSwitchRow(
+                SettingsSwitchRow(
                     icon = AppIcons.StickyNote2,
                     iconBg = Color(0xFFFEF3C7),
                     iconTint = Color(0xFFD97706),
@@ -390,189 +390,6 @@ fun BillsSettingsScreen(
             },
             containerColor = SleekSurface,
             shape = RoundedCornerShape(16.dp)
-        )
-    }
-}
-
-@Composable
-private fun BillsSettingSectionCard(
-    sectionIcon: ImageVector,
-    sectionIconBg: Color,
-    sectionIconTint: Color,
-    title: String,
-    subtitle: String,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = SleekSurface),
-        border = BorderStroke(1.dp, SleekBorder),
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    shape = CircleShape,
-                    color = sectionIconBg,
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = sectionIcon,
-                            contentDescription = null,
-                            tint = sectionIconTint,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = SleekTextPrimary
-                    )
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = SleekTextSecondary,
-                        fontSize = 11.sp
-                    )
-                }
-            }
-
-            HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
-
-            content()
-        }
-    }
-}
-
-@Composable
-private fun BillsSettingItemRow(
-    icon: ImageVector,
-    iconBg: Color,
-    iconTint: Color,
-    title: String,
-    subtitle: String,
-    valueText: String,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Surface(
-            shape = CircleShape,
-            color = iconBg,
-            modifier = Modifier.size(38.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = iconTint,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = SleekTextPrimary
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = SleekTextSecondary,
-                fontSize = 11.sp
-            )
-        }
-        Spacer(modifier = Modifier.width(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = valueText,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = SleekPrimary,
-                fontSize = 13.sp
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Icon(
-                imageVector = AppIcons.ChevronRight,
-                contentDescription = null,
-                tint = SleekPrimary,
-                modifier = Modifier.size(18.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun BillsSettingSwitchRow(
-    icon: ImageVector,
-    iconBg: Color,
-    iconTint: Color,
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Surface(
-            shape = CircleShape,
-            color = iconBg,
-            modifier = Modifier.size(38.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = iconTint,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = SleekTextPrimary
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = SleekTextSecondary,
-                fontSize = 11.sp
-            )
-        }
-        Spacer(modifier = Modifier.width(8.dp))
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = SleekPrimary
-            )
         )
     }
 }
