@@ -108,9 +108,9 @@ fun PersonalDataScreen(
         if (net > 0.0) net else goalSaved
     }
 
-    val activeDays = remember(currentStreak) {
-        if (currentStreak <= 0) 1 else currentStreak
-    }
+    // Days the user actually showed up (all time), not the current streak length.
+    val streakSnapshot by viewModel.streakSnapshot.collectAsStateWithLifecycle()
+    val activeDays = streakSnapshot.totalActiveDays.coerceAtLeast(1)
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -203,7 +203,7 @@ fun PersonalDataScreen(
 
             // --- TOP HEADER: AVATAR, NAME, CROWN, TAGLINE, SETTINGS GEAR ---
             ProfileHeaderSection(
-                userName = currentName?.takeIf { it.isNotBlank() } ?: "Vivek Singh",
+                userName = currentName?.takeIf { it.isNotBlank() } ?: "Add your name",
                 profileImageUri = profileImageUri,
                 isDark = isDark,
                 onAvatarClick = { showEditProfileDialog = true },
@@ -263,7 +263,7 @@ fun PersonalDataScreen(
         // --- EDIT PROFILE DIALOG ---
         if (showEditProfileDialog) {
             EditProfileDialog(
-                currentName = currentName?.takeIf { it.isNotBlank() } ?: "Vivek Singh",
+                currentName = currentName?.takeIf { it.isNotBlank() }.orEmpty(),
                 hasCustomPhoto = !profileImageUri.isNullOrBlank(),
                 isDark = isDark,
                 onDismiss = { showEditProfileDialog = false },

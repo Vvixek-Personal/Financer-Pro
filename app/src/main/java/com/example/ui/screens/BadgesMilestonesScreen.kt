@@ -61,6 +61,10 @@ private fun buildAchievements(
     fun p(value: Number, target: Number): Float =
         if (target.toFloat() <= 0f) 0f else (value.toFloat() / target.toFloat()).coerceIn(0f, 1f)
 
+    // Streak badges unlock on the best streak ever, so the label explains why after a reset.
+    fun streakLabel(target: Int): String =
+        if (bestStreak >= target && streak < target) "Best: $bestStreak days" else "${minOf(streak, target)} of $target days"
+
     return listOf(
         Achievement(
             id = "first_step",
@@ -74,11 +78,11 @@ private fun buildAchievements(
         Achievement(
             id = "streak_3",
             title = "Getting Consistent",
-            description = "Open the app 3 days in a row",
+            description = "Keep a 3-day streak",
             icon = AppIcons.LocalFireDepartment,
             accent = Color(0xFFF97316),
             progress = p(maxOf(streak, bestStreak), 3),
-            progressLabel = "$streak day streak"
+            progressLabel = streakLabel(3)
         ),
         Achievement(
             id = "streak_7",
@@ -87,7 +91,7 @@ private fun buildAchievements(
             icon = AppIcons.Bolt,
             accent = Color(0xFFEA580C),
             progress = p(maxOf(streak, bestStreak), 7),
-            progressLabel = "$streak of 7 days"
+            progressLabel = streakLabel(7)
         ),
         Achievement(
             id = "streak_30",
@@ -96,7 +100,16 @@ private fun buildAchievements(
             icon = AppIcons.Whatshot,
             accent = Color(0xFFDC2626),
             progress = p(maxOf(streak, bestStreak), 30),
-            progressLabel = "$streak of 30 days"
+            progressLabel = streakLabel(30)
+        ),
+        Achievement(
+            id = "streak_100",
+            title = "Unstoppable",
+            description = "Keep a 100-day streak",
+            icon = AppIcons.EmojiEvents,
+            accent = Color(0xFF2563EB),
+            progress = p(maxOf(streak, bestStreak), 100),
+            progressLabel = streakLabel(100)
         ),
         Achievement(
             id = "txn_50",
@@ -182,7 +195,8 @@ fun BadgesMilestonesScreen(
 
     val expenses by viewModel.expenses.collectAsStateWithLifecycle()
     val goals by viewModel.savingsGoals.collectAsStateWithLifecycle()
-    val streak by viewModel.currentStreak.collectAsStateWithLifecycle()
+    val streakSnapshot by viewModel.streakSnapshot.collectAsStateWithLifecycle()
+    val streak = streakSnapshot.current
     val monthlyBudget by viewModel.monthlyBudget.collectAsStateWithLifecycle()
 
     // Everything below is derived from the user's own records — no placeholder numbers.
@@ -209,7 +223,7 @@ fun BadgesMilestonesScreen(
 
     val achievements = buildAchievements(
         streak = streak,
-        bestStreak = streak,
+        bestStreak = streakSnapshot.best,
         totalTransactions = stats.totalTransactions,
         goalsCompleted = stats.goalsCompleted,
         goalsTotal = goals.size,

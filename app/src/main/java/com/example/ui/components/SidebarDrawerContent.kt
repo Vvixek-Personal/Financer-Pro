@@ -225,6 +225,12 @@ fun SidebarDrawerContent(
 
     var searchQuery by remember { mutableStateOf("") }
 
+    // The menu list below is remembered per language, so its click lambdas must read the latest
+    // callbacks through these holders rather than capturing whichever ones existed first.
+    val latestCloseDrawer by rememberUpdatedState(onCloseDrawer)
+    val latestOpenSettings by rememberUpdatedState(onOpenSettingsScreen)
+    val latestChangePassword by rememberUpdatedState(onChangePasswordClick)
+
     val allSections = remember(selectedLanguage) {
         listOf(
             "ACCOUNT & PROFILE" to listOf(
@@ -235,8 +241,8 @@ fun SidebarDrawerContent(
                     titleKey = "Profile",
                     subtitleKey = "View and edit personal profile details",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.PersonalData)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.PersonalData)
                     }
                 ),
                 SidebarMenuItemData(
@@ -246,8 +252,19 @@ fun SidebarDrawerContent(
                     titleKey = "Badges and Milestone",
                     subtitleKey = "Daily streaks, badges and achievements",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.BadgesAndMilestones)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.BadgesAndMilestones)
+                    }
+                ),
+                SidebarMenuItemData(
+                    icon = AppIcons.LocalFireDepartment,
+                    iconColor = Color(0xFFF97316),
+                    iconBgColor = Color(0xFFFFEDD5),
+                    titleKey = "Streak & Insights",
+                    subtitleKey = "Streak rules, freezes and smart money tips",
+                    onClick = {
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.StreakInsights)
                     }
                 ),
                 SidebarMenuItemData(
@@ -257,8 +274,8 @@ fun SidebarDrawerContent(
                     titleKey = "Financial Health Studio",
                     subtitleKey = "Diagnostic score, 4 pillars & what-if simulator",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.FinancialHealthStudio)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.FinancialHealthStudio)
                     }
                 )
             ),
@@ -270,8 +287,8 @@ fun SidebarDrawerContent(
                     titleKey = "Appearance & Theme",
                     subtitleKey = "Light/Dark mode, color palettes & custom accent",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.Appearance)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.Appearance)
                     }
                 ),
                 SidebarMenuItemData(
@@ -281,8 +298,19 @@ fun SidebarDrawerContent(
                     titleKey = "Language",
                     subtitleKey = "App localization, Hindi, English & 9+ languages",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.Language)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.Language)
+                    }
+                ),
+                SidebarMenuItemData(
+                    icon = AppIcons.CalendarMonth,
+                    iconColor = Color(0xFF6366F1),
+                    iconBgColor = Color(0xFFE0E7FF),
+                    titleKey = "Date & Time",
+                    subtitleKey = "Date format and first day of the week",
+                    onClick = {
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.DateTime)
                     }
                 ),
                 SidebarMenuItemData(
@@ -292,8 +320,8 @@ fun SidebarDrawerContent(
                     titleKey = "Currency & Rates",
                     subtitleKey = "100+ currencies, live conversion & stats currency",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.Currency)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.Currency)
                     }
                 ),
                 SidebarMenuItemData(
@@ -303,8 +331,8 @@ fun SidebarDrawerContent(
                     titleKey = "Transaction Preferences",
                     subtitleKey = "Input defaults, remember category & safe delete",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.Transactions)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.Transactions)
                     }
                 )
             ),
@@ -316,8 +344,8 @@ fun SidebarDrawerContent(
                     titleKey = "Net Worth & Assets",
                     subtitleKey = "Asset allocation, personal balance sheet & ratios",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.NetWorthAssets)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.NetWorthAssets)
                     }
                 ),
                 SidebarMenuItemData(
@@ -327,8 +355,8 @@ fun SidebarDrawerContent(
                     titleKey = "Bills & Reminders",
                     subtitleKey = "Configure recurring bills, alerts & due dates",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.Bills)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.Bills)
                     }
                 ),
                 SidebarMenuItemData(
@@ -338,8 +366,8 @@ fun SidebarDrawerContent(
                     titleKey = "Budgets",
                     subtitleKey = "Monthly limits, warning thresholds & indicators",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.Budgets)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.Budgets)
                     }
                 ),
                 SidebarMenuItemData(
@@ -349,8 +377,8 @@ fun SidebarDrawerContent(
                     titleKey = "Savings Goals",
                     subtitleKey = "Goal layouts, milestone celebrations & auto-gap",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.SavingsGoals)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.SavingsGoals)
                     }
                 ),
                 SidebarMenuItemData(
@@ -360,8 +388,8 @@ fun SidebarDrawerContent(
                     titleKey = "Financial Calculators",
                     subtitleKey = "Currency converter, split bill, tip & percentage tools",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.Calculations)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.Calculations)
                     }
                 )
             ),
@@ -373,8 +401,8 @@ fun SidebarDrawerContent(
                     titleKey = "Categories & Tags",
                     subtitleKey = "Manage categories, tags and custom groups",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.CategoriesTags)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.CategoriesTags)
                     }
                 ),
                 SidebarMenuItemData(
@@ -384,8 +412,8 @@ fun SidebarDrawerContent(
                     titleKey = "Export Statements",
                     subtitleKey = "Export analytics, stats, CSV & PDF reports",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.Export)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.Export)
                     }
                 ),
                 SidebarMenuItemData(
@@ -395,8 +423,8 @@ fun SidebarDrawerContent(
                     titleKey = "Data Management",
                     subtitleKey = "Storage usage, clear cache, reset app data",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.DataManagement)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.DataManagement)
                     }
                 ),
                 SidebarMenuItemData(
@@ -406,8 +434,8 @@ fun SidebarDrawerContent(
                     titleKey = "Backup & Restore",
                     subtitleKey = "Encrypted local backup codes and recovery snapshots",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.BackupRestore)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.BackupRestore)
                     }
                 )
             ),
@@ -419,8 +447,8 @@ fun SidebarDrawerContent(
                     titleKey = "Password & Security",
                     subtitleKey = "App lock, passcode, biometric security",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.Security)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.Security)
                     }
                 ),
                 SidebarMenuItemData(
@@ -430,8 +458,8 @@ fun SidebarDrawerContent(
                     titleKey = "Privacy Settings",
                     subtitleKey = "Blur sensitive amounts, hide balances & privacy mode",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.Privacy)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.Privacy)
                     }
                 ),
                 SidebarMenuItemData(
@@ -441,8 +469,8 @@ fun SidebarDrawerContent(
                     titleKey = "Help & Support FAQ",
                     subtitleKey = "Categorized answers for app features & troubleshooting",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.HelpSupport)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.HelpSupport)
                     }
                 ),
                 SidebarMenuItemData(
@@ -452,8 +480,8 @@ fun SidebarDrawerContent(
                     titleKey = "What's New & About",
                     subtitleKey = "Version info, new features and updates",
                     onClick = {
-                        onCloseDrawer()
-                        onOpenSettingsScreen(SettingsSubScreen.AboutApp)
+                        latestCloseDrawer()
+                        latestOpenSettings(SettingsSubScreen.AboutApp)
                     }
                 )
             )

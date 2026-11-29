@@ -13,6 +13,8 @@ A personal finance and expense-tracking Android application built with **Kotlin*
 - **Background work** — WorkManager runs recurring bills, reminders and the optional daily snapshot.
 - **Light & dark** — one accent palette per theme with automatic contrast, plus a Device mode.
 - **Appearance controls** — text size, compact layout, date format, first day of week and fonts all persist and apply app-wide.
+- **Daily streak** — a live, tier-coloured flame with streak freezes, a 7-day history and your true best streak (`data/StreakEngine.kt`).
+- **Money insights** — on-device rules that spot budget pace, category spikes, repeating payments, large purchases and more (`ui/insights/InsightEngine.kt`).
 - **Achievements** — badges computed from your own records (streaks, goals, budgets, months tracked).
 
 The app's financial records are stored locally in Room. There is no Firebase integration, cloud synchronization, remote account sign-in, or AI Advisor. Optional exchange-rate refreshes may contact the configured public rate provider; this does not upload transaction data.

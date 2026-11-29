@@ -320,7 +320,8 @@ fun FinanceAppScreen(viewModel: FinanceViewModel) {
         // Haptics + compact layout are consumed through CompositionLocals so every tile in the
         // app honours them, not just the few screens that read the ViewModel directly.
         LocalHapticsEnabled provides viewModel.hapticsEnabled.collectAsStateWithLifecycle().value,
-        LocalCompactLayout provides compactLayout
+        LocalCompactLayout provides compactLayout,
+        LocalGlowEffectsEnabled provides viewModel.cardGlowAnimation.collectAsStateWithLifecycle().value
     ) {
         val backStack = remember { mutableStateListOf<Screen>(Screen.Dashboard) }
     val appContext = LocalContext.current
@@ -1035,6 +1036,10 @@ fun FinanceAppScreen(viewModel: FinanceViewModel) {
                         }
                     )
                     SettingsSubScreen.BadgesAndMilestones -> BadgesMilestonesScreen(
+                        viewModel = viewModel,
+                        onBack = { activeSettingsSubScreen = null }
+                    )
+                    SettingsSubScreen.StreakInsights -> StreakInsightsSettingsScreen(
                         viewModel = viewModel,
                         onBack = { activeSettingsSubScreen = null }
                     )

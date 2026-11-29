@@ -1051,8 +1051,9 @@ fun CoinDepositAnimationDialog(
         label = "cardScale"
     )
 
+    val glowEnabled = LocalGlowEffectsEnabled.current
     val cardGlowAlpha by animateFloatAsState(
-        targetValue = if (animPhase == 2) 0.6f else 0f,
+        targetValue = if (animPhase == 2 && glowEnabled) 0.6f else 0f,
         animationSpec = tween(380, easing = AppleDecelerateEasing),
         label = "cardGlowAlpha"
     )

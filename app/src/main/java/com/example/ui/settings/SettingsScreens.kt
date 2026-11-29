@@ -62,6 +62,7 @@ import com.example.ui.components.ImportParseResult
 enum class SettingsSubScreen {
     PersonalData,
     BadgesAndMilestones,
+    StreakInsights,
     FinancialHealthStudio,
     NetWorthAssets,
     Appearance,
@@ -185,189 +186,6 @@ fun SettingsHeaderTitle(
 
 // BillsSettingsScreen moved to BillsSettingsScreen.kt
 
-@Composable
-private fun BillsSettingSectionCard(
-    sectionIcon: ImageVector,
-    sectionIconBg: Color,
-    sectionIconTint: Color,
-    title: String,
-    subtitle: String,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = SleekSurface),
-        border = BorderStroke(1.dp, SleekBorder),
-        shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Surface(
-                    shape = CircleShape,
-                    color = sectionIconBg,
-                    modifier = Modifier.size(40.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = sectionIcon,
-                            contentDescription = null,
-                            tint = sectionIconTint,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = SleekTextPrimary
-                    )
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = SleekTextSecondary,
-                        fontSize = 11.sp
-                    )
-                }
-            }
-
-            HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
-
-            content()
-        }
-    }
-}
-
-@Composable
-private fun BillsSettingItemRow(
-    icon: ImageVector,
-    iconBg: Color,
-    iconTint: Color,
-    title: String,
-    subtitle: String,
-    valueText: String,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Surface(
-            shape = CircleShape,
-            color = iconBg,
-            modifier = Modifier.size(38.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = iconTint,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = SleekTextPrimary
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = SleekTextSecondary,
-                fontSize = 11.sp
-            )
-        }
-        Spacer(modifier = Modifier.width(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = valueText,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = SleekPrimary,
-                fontSize = 13.sp
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Icon(
-                imageVector = AppIcons.ChevronRight,
-                contentDescription = null,
-                tint = SleekPrimary,
-                modifier = Modifier.size(18.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun BillsSettingSwitchRow(
-    icon: ImageVector,
-    iconBg: Color,
-    iconTint: Color,
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Surface(
-            shape = CircleShape,
-            color = iconBg,
-            modifier = Modifier.size(38.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = iconTint,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = SleekTextPrimary
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = SleekTextSecondary,
-                fontSize = 11.sp
-            )
-        }
-        Spacer(modifier = Modifier.width(8.dp))
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = SleekPrimary
-            )
-        )
-    }
-}
-
 // ==========================================
 // 6️⃣ CATEGORIES & TAGS SCREEN
 // ==========================================
@@ -475,7 +293,7 @@ fun CategoriesTagsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // ================= SECTION 1: Categories =================
-            BillsSettingSectionCard(
+            SettingsSectionCard(
                 sectionIcon = AppIcons.AccountBalanceWallet,
                 sectionIconBg = Color(0xFFEFF0FE),
                 sectionIconTint = Color(0xFF4F46E5),
@@ -548,7 +366,7 @@ fun CategoriesTagsScreen(
                 HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
 
                 // Create Category Row
-                BillsSettingItemRow(
+                SettingsItemRow(
                     icon = AppIcons.Add,
                     iconBg = Color(0xFFF3E8FF),
                     iconTint = Color(0xFF9333EA),
@@ -561,7 +379,7 @@ fun CategoriesTagsScreen(
                 HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
 
                 // Edit Categories Row
-                BillsSettingItemRow(
+                SettingsItemRow(
                     icon = AppIcons.Edit,
                     iconBg = Color(0xFFFFEDD5),
                     iconTint = Color(0xFFEA580C),
@@ -574,7 +392,7 @@ fun CategoriesTagsScreen(
                 HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
 
                 // Delete Categories Row
-                BillsSettingItemRow(
+                SettingsItemRow(
                     icon = AppIcons.Delete,
                     iconBg = Color(0xFFFEE2E2),
                     iconTint = Color(0xFFDC2626),
@@ -587,7 +405,7 @@ fun CategoriesTagsScreen(
                 HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
 
                 // Reorder Categories Row
-                BillsSettingItemRow(
+                SettingsItemRow(
                     icon = AppIcons.SwapVert,
                     iconBg = Color(0xFFEBF5FF),
                     iconTint = Color(0xFF2563EB),
@@ -600,7 +418,7 @@ fun CategoriesTagsScreen(
                 HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
 
                 // Category Colors Row
-                BillsSettingItemRow(
+                SettingsItemRow(
                     icon = AppIcons.Palette,
                     iconBg = Color(0xFFCFFAFE),
                     iconTint = Color(0xFF0891B2),
@@ -612,7 +430,7 @@ fun CategoriesTagsScreen(
             }
 
             // ================= SECTION 2: Tags =================
-            BillsSettingSectionCard(
+            SettingsSectionCard(
                 sectionIcon = AppIcons.Sell,
                 sectionIconBg = Color(0xFFEFF0FE),
                 sectionIconTint = Color(0xFF4F46E5),
@@ -620,7 +438,7 @@ fun CategoriesTagsScreen(
                 subtitle = "Create, edit and manage tags to label your transactions"
             ) {
                 // Create Tag Row
-                BillsSettingItemRow(
+                SettingsItemRow(
                     icon = AppIcons.Add,
                     iconBg = Color(0xFFF3E8FF),
                     iconTint = Color(0xFF9333EA),
@@ -633,7 +451,7 @@ fun CategoriesTagsScreen(
                 HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
 
                 // Edit Tags Row
-                BillsSettingItemRow(
+                SettingsItemRow(
                     icon = AppIcons.Edit,
                     iconBg = Color(0xFFFFEDD5),
                     iconTint = Color(0xFFEA580C),
@@ -646,7 +464,7 @@ fun CategoriesTagsScreen(
                 HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
 
                 // Delete Tags Row
-                BillsSettingItemRow(
+                SettingsItemRow(
                     icon = AppIcons.Delete,
                     iconBg = Color(0xFFFEE2E2),
                     iconTint = Color(0xFFDC2626),
@@ -659,7 +477,7 @@ fun CategoriesTagsScreen(
                 HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
 
                 // Reorder Tags Row
-                BillsSettingItemRow(
+                SettingsItemRow(
                     icon = AppIcons.SwapVert,
                     iconBg = Color(0xFFEBF5FF),
                     iconTint = Color(0xFF2563EB),
@@ -672,7 +490,7 @@ fun CategoriesTagsScreen(
                 HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
 
                 // Tag Colors Row
-                BillsSettingItemRow(
+                SettingsItemRow(
                     icon = AppIcons.Palette,
                     iconBg = Color(0xFFDCFCE7),
                     iconTint = Color(0xFF16A34A),
@@ -684,7 +502,7 @@ fun CategoriesTagsScreen(
             }
 
             // ================= SECTION 3: General Preferences =================
-            BillsSettingSectionCard(
+            SettingsSectionCard(
                 sectionIcon = AppIcons.Settings,
                 sectionIconBg = Color(0xFFEFF0FE),
                 sectionIconTint = Color(0xFF4F46E5),
@@ -692,7 +510,7 @@ fun CategoriesTagsScreen(
                 subtitle = "Configure how categories & tags behave in the app"
             ) {
                 // Prevent Deleting Used Categories
-                BillsSettingSwitchRow(
+                SettingsSwitchRow(
                     icon = AppIcons.Link,
                     iconBg = Color(0xFFECFDF5),
                     iconTint = Color(0xFF059669),
@@ -705,7 +523,7 @@ fun CategoriesTagsScreen(
                 HorizontalDivider(color = SleekBorder.copy(alpha = 0.6f))
 
                 // Show Category in Transaction List
-                BillsSettingSwitchRow(
+                SettingsSwitchRow(
                     icon = AppIcons.Sell,
                     iconBg = Color(0xFFEBF5FF),
                     iconTint = Color(0xFF2563EB),
@@ -3907,7 +3725,7 @@ fun SecuritySettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                             Text("Lock Immediately on App Restart", fontWeight = FontWeight.Bold, color = SleekTextPrimary)
                             Text("Requires PIN whenever application reopens", style = MaterialTheme.typography.bodySmall, color = SleekTextSecondary)
                         }
@@ -3970,7 +3788,7 @@ fun SecuritySettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                             Text("Hide Sensitive Balances on Launch", fontWeight = FontWeight.Bold, color = SleekTextPrimary)
                             Text("Blurs total balance card by default", style = MaterialTheme.typography.bodySmall, color = SleekTextSecondary)
                         }
@@ -4014,7 +3832,12 @@ fun SecuritySettingsScreen(
                         Text("Re-locks the app after being placed in background", style = MaterialTheme.typography.bodySmall, color = SleekTextSecondary)
                         Spacer(modifier = Modifier.height(10.dp))
                         val currentAutoLock = com.example.data.AutoLockDuration.fromString(autoLockDuration)
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        // Seven options never fit on one line on a phone; wrap instead of clipping.
+                        @OptIn(ExperimentalLayoutApi::class)
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
                             com.example.data.AutoLockDuration.values().forEach { option ->
                                 val isSelected = currentAutoLock == option
                                 FilterChip(
@@ -4023,7 +3846,7 @@ fun SecuritySettingsScreen(
                                     label = { Text(option.label, fontSize = 11.sp) },
                                     colors = FilterChipDefaults.filterChipColors(
                                         selectedContainerColor = SleekPrimary,
-                                        selectedLabelColor = Color.White
+                                        selectedLabelColor = onAccentColor
                                     )
                                 )
                             }
@@ -4402,7 +4225,8 @@ fun HelpSupportScreen(
             "How do I change text size, or make the layout more compact?" to "Sidebar → Appearance & Theme. Text size scales the whole app instantly (it stacks on top of your phone's own font size), and Compact layout tightens padding on the sidebar and settings lists.",
             "How does light and dark mode work?" to "Pick Light, Dark or Device in Appearance & Theme, or tap the sun/moon icon in the sidebar header to cycle through them. Device follows your phone automatically, even while the app is open.",
             "How do I change the date format?" to "Sidebar → Date & Time. The format you choose (dd/MM/yyyy, MM/dd/yyyy or yyyy-MM-dd) is used for dates everywhere in the app, and First day of week changes how the Calendar grid is laid out.",
-            "How does the Daily Streak work?" to "Each day you open the app your streak advances. Missing a day resets it. Your streak and the badges it unlocks are shown in Sidebar → Badges and Milestone.",
+            "How does the Daily Streak work?" to "Each day you open the app (or log a transaction, if you choose that in Sidebar → Streak & Insights) your streak grows by one. Every 7 days in a row earns a streak freeze, up to 2, and a freeze covers a missed day automatically. Without a freeze, missing a day starts the streak again — your best streak is always kept. Tap the flame on Home to see your week.",
+            "What are Money insights?" to "Short observations worked out on your phone from your own transactions — for example spending faster than your budget allows, a category that jumped compared to usual, repeating payments, or a big purchase. Swipe through them on Home, hide one for the day with ×, and choose how closely to watch in Sidebar → Streak & Insights.",
             "How do I use the Calendar tab?" to "The Calendar tab shows income and expenses day by day. Tap a day to inspect it, switch between month and week views, and use the agenda list below to search across a month.",
             "How do I change the default currency?" to "Sidebar → Currency & Rates, then search for your currency. You can keep existing amounts as they are, or convert them using the current rates.",
             "Are my financial transactions safe?" to "Yes. Everything is stored in a local database on this device. There is no account, no sign-in and no cloud sync. If you enable app lock, your PIN is stored only as a salted hash.",
@@ -4446,7 +4270,8 @@ fun HelpSupportScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             filtered.forEach { (question, answer) ->
-                var expanded by remember { mutableStateOf(false) }
+                // Keyed by question so expansion follows the right card while the search filters the list.
+                var expanded by key(question) { remember { mutableStateOf(false) } }
                 Card(
                     colors = CardDefaults.cardColors(containerColor = SleekSurface),
                     border = BorderStroke(1.dp, SleekBorder),

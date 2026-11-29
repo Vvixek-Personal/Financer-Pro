@@ -13,8 +13,8 @@ android {
     applicationId = "com.aistudio.financetracker.vmpzqd"
     minSdk = 24
     targetSdk = 36
-    versionCode = 30
-    versionName = "1.30"
+    versionCode = 31
+    versionName = "1.31"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }

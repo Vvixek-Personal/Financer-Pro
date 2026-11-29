@@ -107,7 +107,8 @@ fun TransactionSettingsScreen(
 
                     Text("Default Payment Method", style = MaterialTheme.typography.bodySmall, color = SleekTextSecondary)
                     Spacer(modifier = Modifier.height(6.dp))
-                    Row(
+                    @OptIn(ExperimentalLayoutApi::class)
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
@@ -119,7 +120,7 @@ fun TransactionSettingsScreen(
                                 label = { Text(mode, fontSize = 11.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = SleekPrimary,
-                                    selectedLabelColor = Color.White
+                                    selectedLabelColor = onAccentColor
                                 )
                             )
                         }
@@ -183,7 +184,8 @@ fun TransactionSettingsScreen(
 
                     Text("Default Analytics Period", style = MaterialTheme.typography.bodySmall, color = SleekTextSecondary)
                     Spacer(modifier = Modifier.height(6.dp))
-                    Row(
+                    @OptIn(ExperimentalLayoutApi::class)
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
@@ -195,7 +197,7 @@ fun TransactionSettingsScreen(
                                 label = { Text(period, fontSize = 11.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = SleekPrimary,
-                                    selectedLabelColor = Color.White
+                                    selectedLabelColor = onAccentColor
                                 )
                             )
                         }
@@ -223,7 +225,7 @@ fun TransactionSettingsScreen(
                                 label = { Text(label, fontSize = 11.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = SleekPrimary,
-                                    selectedLabelColor = Color.White
+                                    selectedLabelColor = onAccentColor
                                 )
                             )
                         }

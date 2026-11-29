@@ -24,6 +24,14 @@ fun textColorFor(background: Color): Color =
 val onAccentColor: Color
     get() = textColorFor(SleekPrimary)
 
+/** Background for a chip/badge tinted with [accent]; stronger in dark mode so it stays visible. */
+fun tintedChipBg(accent: Color): Color =
+    accent.copy(alpha = if (isDarkModeActive) 0.22f else 0.12f)
+
+/** Text/icon colour for content on [tintedChipBg]; lifted toward white in dark mode for contrast. */
+fun tintedChipFg(accent: Color): Color =
+    if (isDarkModeActive) lighten(accent, 0.35f) else accent
+
 /** Subtle elevated fill used for chips, inputs and secondary surfaces. */
 val SleekInputBg: Color
     get() = if (isDarkModeActive) Color(0xFF1B1F2A).copy(alpha = 0.85f) else Color(0xFFF3F5FA)

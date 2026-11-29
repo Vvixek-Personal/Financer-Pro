@@ -14,8 +14,6 @@ data class AppSettingsState(
     val language: String = "English",
     val userName: String = "",
     val userDob: String = "",
-    val dailyStreak: Int = 0,
-    val lastStreakDate: Long = 0L,
     val currencyCode: String = "INR",
     val currencySymbol: String = "₹",
     val currencyName: String = "Indian Rupee",
@@ -63,6 +61,15 @@ data class AppSettingsState(
     val budgetWarningThresholdPercent: Int = 80,
     val autoSuggestCategory: Boolean = true,
     val soundFeedbackEnabled: Boolean = false,
+    /** "OPEN_APP" (opening the app counts) or "LOG_TRANSACTION" (only days with a record count). */
+    val streakRule: String = "OPEN_APP",
+    /** "EVERY_DAY", "MILESTONES" or "OFF" — when the streak celebration opens by itself. */
+    val streakCelebration: String = "EVERY_DAY",
+    val streakFreezesEnabled: Boolean = true,
+    val showDashboardStreak: Boolean = true,
+    val insightsOnDashboard: Boolean = true,
+    /** One of InsightSensitivity names: "LOW", "NORMAL", "HIGH". */
+    val insightSensitivity: String = "NORMAL",
 )
 
 sealed class AppSettingsIntent {
@@ -113,6 +120,12 @@ sealed class AppSettingsIntent {
     data class UpdateBudgetWarningThresholdPercent(val percent: Int) : AppSettingsIntent()
     data class UpdateAutoSuggestCategory(val enabled: Boolean) : AppSettingsIntent()
     data class UpdateSoundFeedbackEnabled(val enabled: Boolean) : AppSettingsIntent()
+    data class UpdateStreakRule(val rule: String) : AppSettingsIntent()
+    data class UpdateStreakCelebration(val mode: String) : AppSettingsIntent()
+    data class UpdateStreakFreezesEnabled(val enabled: Boolean) : AppSettingsIntent()
+    data class UpdateShowDashboardStreak(val enabled: Boolean) : AppSettingsIntent()
+    data class UpdateInsightsOnDashboard(val enabled: Boolean) : AppSettingsIntent()
+    data class UpdateInsightSensitivity(val level: String) : AppSettingsIntent()
     object ReloadStateAfterWipe : AppSettingsIntent()
     data class UpdateAnimationEnabled(val enabled: Boolean) : AppSettingsIntent()
 }
@@ -217,6 +230,12 @@ class AppSettingsManager private constructor(private val context: Context) {
             budgetWarningThresholdPercent = prefs.getInt("budget_warning_threshold_pct", 80),
             autoSuggestCategory = prefs.getBoolean("auto_suggest_category", true),
             soundFeedbackEnabled = prefs.getBoolean("sound_feedback_enabled", false),
+            streakRule = prefs.getString("streak_rule", "OPEN_APP") ?: "OPEN_APP",
+            streakCelebration = prefs.getString("streak_celebration", "EVERY_DAY") ?: "EVERY_DAY",
+            streakFreezesEnabled = prefs.getBoolean("streak_freezes_enabled", true),
+            showDashboardStreak = prefs.getBoolean("show_dashboard_streak", true),
+            insightsOnDashboard = prefs.getBoolean("insights_on_dashboard", true),
+            insightSensitivity = prefs.getString("insight_sensitivity", "NORMAL") ?: "NORMAL",
         )
     }
 
@@ -499,6 +518,30 @@ class AppSettingsManager private constructor(private val context: Context) {
             is AppSettingsIntent.UpdateSoundFeedbackEnabled -> {
                 prefs.edit().putBoolean("sound_feedback_enabled", intent.enabled).apply()
                 _state.value.copy(soundFeedbackEnabled = intent.enabled)
+            }
+            is AppSettingsIntent.UpdateStreakRule -> {
+                prefs.edit().putString("streak_rule", intent.rule).apply()
+                _state.value.copy(streakRule = intent.rule)
+            }
+            is AppSettingsIntent.UpdateStreakCelebration -> {
+                prefs.edit().putString("streak_celebration", intent.mode).apply()
+                _state.value.copy(streakCelebration = intent.mode)
+            }
+            is AppSettingsIntent.UpdateStreakFreezesEnabled -> {
+                prefs.edit().putBoolean("streak_freezes_enabled", intent.enabled).apply()
+                _state.value.copy(streakFreezesEnabled = intent.enabled)
+            }
+            is AppSettingsIntent.UpdateShowDashboardStreak -> {
+                prefs.edit().putBoolean("show_dashboard_streak", intent.enabled).apply()
+                _state.value.copy(showDashboardStreak = intent.enabled)
+            }
+            is AppSettingsIntent.UpdateInsightsOnDashboard -> {
+                prefs.edit().putBoolean("insights_on_dashboard", intent.enabled).apply()
+                _state.value.copy(insightsOnDashboard = intent.enabled)
+            }
+            is AppSettingsIntent.UpdateInsightSensitivity -> {
+                prefs.edit().putString("insight_sensitivity", intent.level).apply()
+                _state.value.copy(insightSensitivity = intent.level)
             }
             is AppSettingsIntent.ReloadStateAfterWipe -> {
                 loadInitialState()

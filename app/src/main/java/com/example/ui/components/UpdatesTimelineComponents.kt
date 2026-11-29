@@ -90,6 +90,7 @@ private fun relativeLabel(releaseTimestamp: Long, now: Long = System.currentTime
 }
 
 fun getAppUpdatesHistory(): List<AppReleaseUpdate> {
+    val tsV131 = epochDay(2026, 11, 29)
     val tsV130 = epochDay(2026, 11, 5)
     val tsV129 = epochDay(2026, 10, 7)
     val tsV128 = epochDay(2026, 10, 5)
@@ -98,15 +99,58 @@ fun getAppUpdatesHistory(): List<AppReleaseUpdate> {
 
     return listOf(
         AppReleaseUpdate(
+            version = "V1.31",
+            releaseTag = "STREAKS & INSIGHTS",
+            releaseDate = "29th Nov - A living streak and a smarter Home screen",
+            relativeTime = "Today",
+            timestamp = tsV131,
+            startDate = "29th Nov",
+            endDate = "29th Nov",
+            headline = "The daily streak was rebuilt from scratch with a living flame, streak freezes and your real best streak, and Home now shows money insights worked out from your own spending.",
+            isLatest = true,
+            specifications = listOf(
+                UpdateSpecification(
+                    category = SpecCategory.ANIMATION,
+                    title = "A brand-new streak animation",
+                    description = "The flame is now drawn live and flickers naturally, changes colour as your streak grows through Bronze, Silver, Gold, Platinum, Diamond and Legend, and cools down with a small amber dot when today still needs doing. The celebration ignites with a spark, rolls your day count up like an odometer, fills in your week day by day and bursts into confetti on milestones."
+                ),
+                UpdateSpecification(
+                    category = SpecCategory.FEATURE,
+                    title = "Streak freezes and a real best streak",
+                    description = "Every 7 days in a row earns a streak freeze (you can hold 2). A freeze covers a missed day automatically so one busy day doesn't wipe out weeks of progress. Your best streak is now remembered properly, so badges you earned stay earned after a reset."
+                ),
+                UpdateSpecification(
+                    category = SpecCategory.FEATURE,
+                    title = "Money insights on Home",
+                    description = "A swipeable card shows the most useful things the app noticed: spending faster than your budget allows, a category running well above your usual, repeating payments that could be bills, unusually large purchases, your savings rate and more. Everything is worked out on your phone. Tap an insight to jump to the right screen or hide it for the day."
+                ),
+                UpdateSpecification(
+                    category = SpecCategory.FEATURE,
+                    title = "New Streak & Insights settings",
+                    description = "Choose whether opening the app or logging a transaction counts for your streak, celebrate every day, only on milestones or never, turn freezes on or off, hide the flame from Home, and pick how closely insights watch your spending. Find it in the sidebar."
+                ),
+                UpdateSpecification(
+                    category = SpecCategory.UI_UX,
+                    title = "Settings fixes",
+                    description = "Date & Time is back in the sidebar (it couldn't be opened before). The Glow effects switch now really turns glows on and off. Long switch labels no longer squash their switches, auto-lock and analytics options wrap onto a second line instead of being cut off, whole rows are now tappable, and setting icons look right in dark mode."
+                ),
+                UpdateSpecification(
+                    category = SpecCategory.SYSTEM,
+                    title = "No more placeholder profile",
+                    description = "New installs no longer start with a made-up name and job. You're asked for your name on first launch, and the profile's active-days count now shows the days you actually used the app."
+                )
+            )
+        ),
+        AppReleaseUpdate(
             version = "V1.30",
             releaseTag = "POLISH & CLARITY",
             releaseDate = "5th Nov - Every screen refined, every setting wired",
-            relativeTime = "Today",
+            relativeTime = "Nov 5, 2026",
             timestamp = tsV130,
             startDate = "5th Nov",
             endDate = "5th Nov",
             headline = "A full polish pass: text size, compact layout and date format now apply everywhere, light and dark mode were rebuilt with proper contrast, the sidebar and dock got quicker controls, and automatic backups finally write real snapshot files.",
-            isLatest = true,
+            isLatest = false,
             specifications = listOf(
                 UpdateSpecification(
                     category = SpecCategory.FEATURE,

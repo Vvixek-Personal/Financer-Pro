@@ -10,6 +10,12 @@
   not visible from the Settings screen.
 * If a feature already exists elsewhere, wire the Settings entry to that existing implementation.
 
+* Settings screens are built from the shared rows in `ui/settings/SettingsRows.kt`
+  (`SettingsSectionCard`, `SettingsSwitchRow`, `SettingsItemRow`, `SettingsRadioRow`). Don't copy them
+  into a screen as private helpers.
+* Streak and insight logic live in the pure `StreakEngine` / `InsightEngine` objects (unit-tested);
+  the ViewModel only feeds them data. Don't add a second streak counter.
+
 ## 2. Every sidebar item opens its own screen
 
 `SettingsSubScreen` (in `ui/settings/SettingsScreens.kt`) is the routing enum. Each entry maps to

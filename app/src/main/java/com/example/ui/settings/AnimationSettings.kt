@@ -64,6 +64,13 @@ val LocalHapticsEnabled = compositionLocalOf { true }
 /** True when the user turned on "Reduce motion" style compact layout (Appearance > Compact). */
 val LocalCompactLayout = compositionLocalOf { false }
 
+/**
+ * True when "Glow effects" is on in Settings > Appearance. Decorative glows (streak flame aura and
+ * light rays, the active dock tab halo, the savings-goal celebration glow) check this so the
+ * switch has a visible effect everywhere glow is drawn.
+ */
+val LocalGlowEffectsEnabled = compositionLocalOf { true }
+
 @Composable
 fun systemAnimationsAllowed(): Boolean {
     val resolver = LocalContext.current.contentResolver
@@ -118,39 +125,6 @@ fun rememberLoopFloat(
         label = label
     )
     return value
-}
-
-/**
- * High-end tactile touch feedback on interactive buttons and chips.
- * Compresses subtly (0.975f) with low bounce spring physics on tap and snaps back smoothly.
- * Honors [LocalAnimationsEnabled] — stays 1.0f when animations are disabled.
- */
-fun Modifier.bouncyClickable(
-    interactionSource: MutableInteractionSource? = null,
-    indication: Indication? = null,
-    enabled: Boolean = true,
-    scaleDown: Float = 0.975f,
-    onClick: () -> Unit
-): Modifier = composed {
-    val animationsEnabled = LocalAnimationsEnabled.current
-    val actualSource = interactionSource ?: remember { MutableInteractionSource() }
-    val isPressed by actualSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed && animationsEnabled) scaleDown else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
-        label = "professional_click_scale"
-    )
-    this
-        .scale(scale)
-        .clickable(
-            interactionSource = actualSource,
-            indication = indication,
-            enabled = enabled,
-            onClick = onClick
-        )
 }
 
 /**
@@ -219,191 +193,6 @@ fun animateAmountFloat(
         label = "amount_count_up"
     )
     return animVal
-}
-
-/**
- * Dynamic pulsing shimmer gradient brush for cards and banners.
- */
-@Composable
-fun rememberAnimatedGlowBrush(
-    baseColor: Color,
-    accentColor: Color,
-    durationMs: Int = 2600
-): Brush {
-    val offset = rememberLoopFloat(
-        initial = -200f,
-        target = 800f,
-        durationMs = durationMs,
-        label = "glow_brush_offset",
-        reverse = false,
-        rest = 0f
-    )
-    return Brush.linearGradient(
-        colors = listOf(baseColor, accentColor, baseColor),
-        start = Offset(offset - 250f, offset - 250f),
-        end = Offset(offset + 250f, offset + 250f)
-    )
-}
-
-/**
-     * Staggered entrance modifier with slide-up and fade-in physics.
-     */
-@Composable
-fun rememberStaggeredProgress(delayMs: Int = 0, durationMs: Int = 450): Float {
-    val animationsEnabled = LocalAnimationsEnabled.current
-    if (!animationsEnabled) return 1f
-    var visible by remember { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        if (delayMs > 0) kotlinx.coroutines.delay(delayMs.toLong())
-        visible = true
-    }
-    val progress by animateFloatAsState(
-        targetValue = if (visible) 1f else 0f,
-        animationSpec = tween(durationMillis = durationMs, easing = FastOutSlowInEasing),
-        label = "staggered_entrance"
-    )
-    return progress
-}
-
-/**
- * Subtle organic breathing pulse animation modifier for hero banners, active badges, and focus elements.
- * Uses gentle 0.992f..1.008f breathing scale over 3600ms with Apple decelerate easing.
- */
-fun Modifier.subtleBreathing(
-    minScale: Float = 0.992f,
-    maxScale: Float = 1.008f,
-    durationMs: Int = 3600
-): Modifier = composed {
-    val scale = rememberLoopFloat(
-        initial = minScale,
-        target = maxScale,
-        durationMs = durationMs,
-        label = "subtle_breathing_scale",
-        easing = AppleDecelerateEasing,
-        reverse = true,
-        rest = 1f
-    )
-    this.scale(scale)
-}
-
-/**
- * Lightweight hardware-accelerated celebration particle canvas for milestone, budget success, and savings celebrations.
- * Uses aerodynamic deceleration with soft alpha fade-out for professional confetti feel.
- */
-@Composable
-fun CelebrationParticleBurst(
-    trigger: Boolean,
-    modifier: Modifier = Modifier,
-    particleCount: Int = 28
-) {
-    if (!trigger || !LocalAnimationsEnabled.current) return
-
-    val animProgress = remember { androidx.compose.animation.core.Animatable(0f) }
-
-    androidx.compose.runtime.LaunchedEffect(trigger) {
-        animProgress.snapTo(0f)
-        animProgress.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(durationMillis = 950, easing = AppleDecelerateEasing)
-        )
-    }
-
-    val colors = remember {
-        listOf(
-            Color(0xFF10B981), // Emerald
-            Color(0xFF3B82F6), // Blue
-            Color(0xFFF59E0B), // Amber
-            Color(0xFF8B5CF6), // Purple
-            Color(0xFFEC4899), // Pink
-            Color(0xFF06B6D4)  // Cyan
-        )
-    }
-
-    val particles = remember {
-        val random = java.util.Random(42)
-        List(particleCount) { index ->
-            val angle = (index.toFloat() / particleCount.toFloat()) * 2f * Math.PI.toFloat() + (random.nextFloat() * 0.3f - 0.15f)
-            val distance = 50f + random.nextFloat() * 110f
-            val size = 4f + random.nextFloat() * 5f
-            val color = colors[index % colors.size]
-            Triple(angle, distance, Pair(size, color))
-        }
-    }
-
-    if (animProgress.value < 1f) {
-        androidx.compose.foundation.Canvas(modifier = modifier.fillMaxSize()) {
-            val progress = animProgress.value
-            val alpha = (1f - (progress * progress)).coerceIn(0f, 1f)
-            val center = Offset(size.width / 2f, size.height / 2f)
-
-            particles.forEach { (angle, maxDist, sizeAndColor) ->
-                // Smooth ease-out flight distance
-                val easedDist = maxDist * (1f - (1f - progress) * (1f - progress))
-                val px = center.x + kotlin.math.cos(angle) * easedDist
-                val py = center.y + kotlin.math.sin(angle) * easedDist + (progress * progress * 32f) // subtle gravity
-                val pSize = sizeAndColor.first * (1f - progress * 0.35f)
-                drawCircle(
-                    color = sizeAndColor.second.copy(alpha = alpha),
-                    radius = pSize,
-                    center = Offset(px, py)
-                )
-            }
-        }
-    }
-}
-
-/**
- * Dynamic pulsing glow modifier that subtly animates alpha when animations are enabled.
- */
-fun Modifier.pulseGlow(
-    glowColor: Color,
-    minAlpha: Float = 0.12f,
-    maxAlpha: Float = 0.32f,
-    durationMs: Int = 2800
-): Modifier = composed {
-    val alpha = rememberLoopFloat(
-        initial = minAlpha,
-        target = maxAlpha,
-        durationMs = durationMs,
-        label = "pulse_glow_alpha",
-        easing = AppleDecelerateEasing,
-        reverse = true,
-        rest = minAlpha
-    )
-    this.shadow(
-        elevation = 6.dp,
-        shape = RoundedCornerShape(16.dp),
-        ambientColor = glowColor.copy(alpha = alpha),
-        spotColor = glowColor.copy(alpha = alpha)
-    )
-}
-
-/**
- * Animated gradient border that smoothly shifts colors along the perimeter.
- */
-fun Modifier.animatedGradientBorder(
-    colors: List<Color>,
-    borderWidth: Dp = 1.2.dp,
-    shape: Shape = RoundedCornerShape(16.dp),
-    durationMs: Int = 4500
-): Modifier = composed {
-    val offset = rememberLoopFloat(
-        initial = 0f,
-        target = 1000f,
-        durationMs = durationMs,
-        label = "gradient_border_offset",
-        easing = LinearEasing,
-        reverse = false,
-        rest = 0f
-    )
-    val brush = remember(offset, colors) {
-        Brush.linearGradient(
-            colors = colors,
-            start = Offset(offset, 0f),
-            end = Offset(offset + 600f, 600f)
-        )
-    }
-    this.border(width = borderWidth, brush = brush, shape = shape)
 }
 
 /**

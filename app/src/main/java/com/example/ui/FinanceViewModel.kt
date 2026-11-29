@@ -32,6 +32,10 @@ import java.util.Date
 import java.util.Locale
 
 private const val TAG = "FinanceViewModel"
+private const val KEY_STREAK_DAYS = "streak_checkin_days"
+private const val KEY_STREAK_CELEBRATED_DAY = "streak_celebrated_day"
+private const val KEY_DISMISSED_INSIGHTS = "dismissed_insights"
+private const val KEY_DISMISSED_INSIGHTS_DAY = "dismissed_insights_day"
 
 class FinanceViewModel(
     application: Application,
@@ -200,7 +204,7 @@ class FinanceViewModel(
     private val _categoryIcons = MutableStateFlow<Map<String, String>>(emptyMap())
     val categoryIcons: StateFlow<Map<String, String>> = _categoryIcons.asStateFlow()
 
-    private val _userName = MutableStateFlow<String?>("Vivek Singh")
+    private val _userName = MutableStateFlow<String?>(null)
     val userName: StateFlow<String?> = _userName.asStateFlow()
 
     private val _userProfileImageUri = MutableStateFlow<String?>(null)
@@ -250,16 +254,16 @@ class FinanceViewModel(
         }
     }
 
-    private val _userDob = MutableStateFlow("24 December 1999")
+    private val _userDob = MutableStateFlow("")
     val userDob: StateFlow<String> = _userDob.asStateFlow()
 
-    private val _userJob = MutableStateFlow("Successor Designer")
+    private val _userJob = MutableStateFlow("")
     val userJob: StateFlow<String> = _userJob.asStateFlow()
 
-    private val _userMonthlyIncome = MutableStateFlow("500 - 3000 / year")
+    private val _userMonthlyIncome = MutableStateFlow("")
     val userMonthlyIncome: StateFlow<String> = _userMonthlyIncome.asStateFlow()
 
-    private val _userGender = MutableStateFlow("Male")
+    private val _userGender = MutableStateFlow("")
     val userGender: StateFlow<String> = _userGender.asStateFlow()
 
     // Passcode Security PIN State & Logic
@@ -407,6 +411,7 @@ class FinanceViewModel(
     }
 
     fun onAppForegrounded() {
+        refreshStreakDay()
         if (_suppressNextAutoLock) {
             _suppressNextAutoLock = false
             backgroundedAtElapsed = android.os.SystemClock.elapsedRealtime()
@@ -431,12 +436,37 @@ class FinanceViewModel(
         }
     }
 
-    // Daily Streak State & Logic
-    private val _currentStreak = MutableStateFlow(1)
+    // ==========================================
+    // 🔥 DAILY STREAK
+    // ==========================================
+    // The streak is derived, never counted: StreakEngine rebuilds it from the set of active days
+    // (app check-ins and/or days with a recorded transaction) every time either source changes.
+    // That gives a real best streak, streak freezes and a 7-day history without any counter that
+    // can drift out of sync.
+
+    private val _streakSnapshot = MutableStateFlow(StreakSnapshot())
+    val streakSnapshot: StateFlow<StreakSnapshot> = _streakSnapshot.asStateFlow()
+
+    private val _currentStreak = MutableStateFlow(0)
     val currentStreak: StateFlow<Int> = _currentStreak.asStateFlow()
 
     private val _showStreakDialog = MutableStateFlow(false)
     val showStreakDialog: StateFlow<Boolean> = _showStreakDialog.asStateFlow()
+
+    private val _checkInDays = MutableStateFlow<Set<Long>>(emptySet())
+    private val _todayEpochDay = MutableStateFlow(StreakEngine.epochDay(System.currentTimeMillis()))
+
+    private val _streakRule = MutableStateFlow(appSettingsManager.state.value.streakRule)
+    val streakRule: StateFlow<String> = _streakRule.asStateFlow()
+
+    private val _streakCelebration = MutableStateFlow(appSettingsManager.state.value.streakCelebration)
+    val streakCelebration: StateFlow<String> = _streakCelebration.asStateFlow()
+
+    private val _streakFreezesEnabled = MutableStateFlow(appSettingsManager.state.value.streakFreezesEnabled)
+    val streakFreezesEnabled: StateFlow<Boolean> = _streakFreezesEnabled.asStateFlow()
+
+    private val _showDashboardStreak = MutableStateFlow(appSettingsManager.state.value.showDashboardStreak)
+    val showDashboardStreak: StateFlow<Boolean> = _showDashboardStreak.asStateFlow()
 
     fun dismissStreakDialog() {
         _showStreakDialog.value = false
@@ -444,6 +474,26 @@ class FinanceViewModel(
 
     fun triggerShowStreakDialog() {
         _showStreakDialog.value = true
+    }
+
+    fun updateStreakRule(rule: String) {
+        _streakRule.value = rule
+        appSettingsManager.dispatch(AppSettingsIntent.UpdateStreakRule(rule))
+    }
+
+    fun updateStreakCelebration(mode: String) {
+        _streakCelebration.value = mode
+        appSettingsManager.dispatch(AppSettingsIntent.UpdateStreakCelebration(mode))
+    }
+
+    fun toggleStreakFreezes(enabled: Boolean) {
+        _streakFreezesEnabled.value = enabled
+        appSettingsManager.dispatch(AppSettingsIntent.UpdateStreakFreezesEnabled(enabled))
+    }
+
+    fun toggleShowDashboardStreak(enabled: Boolean) {
+        _showDashboardStreak.value = enabled
+        appSettingsManager.dispatch(AppSettingsIntent.UpdateShowDashboardStreak(enabled))
     }
 
     // Android Launcher App Shortcuts pending action
@@ -458,106 +508,94 @@ class FinanceViewModel(
         _pendingShortcutAction.value = null
     }
 
-    private fun checkAndCalculateDailyStreak() {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-        val todayStr = sdf.format(Date())
-        val lastStreakDate = sharedPrefs.getString("last_streak_date", null)
-        var streak = sharedPrefs.getInt("current_streak", 0)
+    /** Loads stored check-in days, seeding them from the legacy counter on the first run. */
+    private fun loadCheckInDays(): Set<Long> {
+        val stored = sharedPrefs.getStringSet(KEY_STREAK_DAYS, null)
+        if (stored != null) return stored.mapNotNull { it.toLongOrNull() }.toSet()
 
-        if (lastStreakDate == null) {
-            streak = 1
-            sharedPrefs.edit()
-                .putString("last_streak_date", todayStr)
-                .putInt("current_streak", streak)
-                .apply()
-            _currentStreak.value = streak
-            _showStreakDialog.value = true
-        } else if (lastStreakDate == todayStr) {
-            _currentStreak.value = if (streak < 1) 1 else streak
-            _showStreakDialog.value = false
-        } else {
-            try {
-                val lastDate = sdf.parse(lastStreakDate)
-                val todayDate = sdf.parse(todayStr)
-                if (lastDate != null && todayDate != null) {
-                    val diffInMillis = todayDate.time - lastDate.time
-                    val diffInDays = (diffInMillis / (1000 * 60 * 60 * 24)).toInt()
-
-                    if (diffInDays == 1) {
-                        streak += 1
-                    } else if (diffInDays > 1) {
-                        streak = 1
-                    } else {
-                        if (streak < 1) streak = 1
-                    }
-                } else {
-                    streak = 1
+        // Older builds stored only a running counter and the last day it was bumped.
+        val legacyDate = sharedPrefs.getString("last_streak_date", null)
+        val legacyCount = sharedPrefs.getInt("current_streak", 0)
+        val seeded = try {
+            // Older builds wrote this with the device locale, so try that as well as plain digits.
+            val parsed = legacyDate?.let { raw ->
+                listOf(Locale.US, Locale.getDefault()).firstNotNullOfOrNull { locale ->
+                    runCatching { SimpleDateFormat("yyyy-MM-dd", locale).parse(raw) }.getOrNull()
                 }
-            } catch (e: Exception) {
-                streak = 1
             }
+            if (parsed != null) StreakEngine.legacySeed(StreakEngine.epochDay(parsed.time), legacyCount) else emptySet()
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not migrate legacy streak counter", e)
+            emptySet()
+        }
+        persistCheckInDays(seeded)
+        return seeded
+    }
 
-            sharedPrefs.edit()
-                .putString("last_streak_date", todayStr)
-                .putInt("current_streak", streak)
-                .apply()
-            _currentStreak.value = streak
-            _showStreakDialog.value = true
+    private fun persistCheckInDays(days: Set<Long>) {
+        // Keep roughly two years of history; older days can't affect the current streak.
+        val trimmed = days.sortedDescending().take(800).map { it.toString() }.toSet()
+        sharedPrefs.edit().putStringSet(KEY_STREAK_DAYS, trimmed).apply()
+    }
+
+    /** Records today as an app check-in. Safe to call repeatedly. */
+    private fun recordCheckIn() {
+        val today = StreakEngine.epochDay(System.currentTimeMillis())
+        _todayEpochDay.value = today
+        val days = _checkInDays.value
+        if (today !in days) {
+            val updated = days + today
+            _checkInDays.value = updated
+            persistCheckInDays(updated)
         }
     }
 
-    fun updateStreakCount(newStreak: Int? = null) {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-        val todayStr = sdf.format(Date())
-        val current = _currentStreak.value
-        val target = newStreak ?: (current + 1)
-        sharedPrefs.edit()
-            .putString("last_streak_date", todayStr)
-            .putInt("current_streak", target)
-            .apply()
-        _currentStreak.value = target
-        _showStreakDialog.value = true
+    /** Called when the app returns to the foreground so a day rollover is noticed. */
+    private fun refreshStreakDay() {
+        recordCheckIn()
     }
 
-    fun recordDailyTransactionActivity() {
-        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-        val todayStr = sdf.format(Date())
-        val lastStreakDate = sharedPrefs.getString("last_streak_date", null)
-        var streak = sharedPrefs.getInt("current_streak", 0)
+    private fun startStreakPipeline() {
+        _checkInDays.value = loadCheckInDays()
+        recordCheckIn()
 
-        if (lastStreakDate == null) {
-            streak = 1
-            sharedPrefs.edit()
-                .putString("last_streak_date", todayStr)
-                .putInt("current_streak", streak)
-                .apply()
-            _currentStreak.value = streak
-        } else if (lastStreakDate != todayStr) {
-            try {
-                val lastDate = sdf.parse(lastStreakDate)
-                val todayDate = sdf.parse(todayStr)
-                if (lastDate != null && todayDate != null) {
-                    val diffInMillis = todayDate.time - lastDate.time
-                    val diffInDays = (diffInMillis / (1000 * 60 * 60 * 24)).toInt()
-                    if (diffInDays == 1) {
-                        streak += 1
-                    } else if (diffInDays > 1) {
-                        streak = 1
-                    } else {
-                        if (streak < 1) streak = 1
-                    }
-                } else {
-                    streak = 1
-                }
-            } catch (e: Exception) {
-                streak = 1
+        viewModelScope.launch {
+            // repository.allExpenses (not the stateIn'd copy) so the first value is real data,
+            // never the empty placeholder that would briefly report a 1-day streak.
+            val transactionDays = repository.allExpenses
+                .map { list -> list.asSequence().filter { it.kind != "TRANSFER_IN" }.map { StreakEngine.epochDay(it.date) }.toHashSet() }
+                .distinctUntilChanged()
+            combine(
+                transactionDays,
+                _checkInDays,
+                _todayEpochDay,
+                _streakRule,
+                _streakFreezesEnabled
+            ) { txDays, checkIns, today, rule, freezes ->
+                val active: Set<Long> = if (rule == "LOG_TRANSACTION") txDays else (txDays + checkIns)
+                StreakEngine.compute(active, today, freezes)
             }
-            sharedPrefs.edit()
-                .putString("last_streak_date", todayStr)
-                .putInt("current_streak", streak)
-                .apply()
-            _currentStreak.value = streak
+                .flowOn(Dispatchers.Default)
+                .collect { snapshot ->
+                    _streakSnapshot.value = snapshot
+                    _currentStreak.value = snapshot.current
+                    maybeCelebrate(snapshot)
+                }
         }
+    }
+
+    /** Opens the celebration once per day, the first time today counts towards the streak. */
+    private fun maybeCelebrate(snapshot: StreakSnapshot) {
+        if (!snapshot.todayComplete) return
+        val today = _todayEpochDay.value
+        if (sharedPrefs.getLong(KEY_STREAK_CELEBRATED_DAY, Long.MIN_VALUE) == today) return
+        val shouldShow = when (_streakCelebration.value) {
+            "OFF" -> false
+            "MILESTONES" -> snapshot.isMilestoneDay || snapshot.current == 1
+            else -> true
+        }
+        sharedPrefs.edit().putLong(KEY_STREAK_CELEBRATED_DAY, today).apply()
+        if (shouldShow) _showStreakDialog.value = true
     }
 
     private val _monthlyBudget = MutableStateFlow(25000.0)
@@ -910,12 +948,78 @@ class FinanceViewModel(
         ((defaultIncomeCategories + custom).distinct() - deleted).toList()
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), defaultIncomeCategories)
 
+    // ==========================================
+    // 🧠 MONEY BRAIN — on-device insights
+    // ==========================================
+    private val _insightsOnDashboard = MutableStateFlow(appSettingsManager.state.value.insightsOnDashboard)
+    val insightsOnDashboard: StateFlow<Boolean> = _insightsOnDashboard.asStateFlow()
+
+    private val _insightSensitivity = MutableStateFlow(
+        com.example.ui.insights.InsightSensitivity.fromString(appSettingsManager.state.value.insightSensitivity)
+    )
+    val insightSensitivity: StateFlow<com.example.ui.insights.InsightSensitivity> = _insightSensitivity.asStateFlow()
+
+    /** Insight ids the user dismissed today; cleared at the next day rollover. */
+    private val _dismissedInsights = MutableStateFlow(loadDismissedInsights())
+
+    val moneyInsights: StateFlow<List<com.example.ui.insights.MoneyInsight>> = combine(
+        repository.allExpenses,
+        repository.allBudgets,
+        combine(_monthlyBudget, _selectedCurrencyCode, _selectedCurrencySymbol) { b, c, s -> Triple(b, c, s) },
+        _insightSensitivity,
+        _todayEpochDay
+    ) { list, categoryBudgets, (budget, code, symbol), sensitivity, _ ->
+        com.example.ui.insights.InsightEngine.generate(
+            com.example.ui.insights.InsightInput(
+                expenses = list,
+                currencyCode = code,
+                monthlyBudget = budget,
+                categoryBudgets = categoryBudgets,
+                sensitivity = sensitivity,
+                formatAmount = { amount -> com.example.data.UiPrefs.formatAmount(amount, symbol) }
+            )
+        )
+    }
+        .combine(_dismissedInsights) { all, dismissed -> all.filter { it.id !in dismissed } }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun toggleInsightsOnDashboard(enabled: Boolean) {
+        _insightsOnDashboard.value = enabled
+        appSettingsManager.dispatch(AppSettingsIntent.UpdateInsightsOnDashboard(enabled))
+    }
+
+    fun updateInsightSensitivity(level: com.example.ui.insights.InsightSensitivity) {
+        _insightSensitivity.value = level
+        appSettingsManager.dispatch(AppSettingsIntent.UpdateInsightSensitivity(level.name))
+    }
+
+    fun dismissInsight(id: String) {
+        val updated = _dismissedInsights.value + id
+        _dismissedInsights.value = updated
+        sharedPrefs.edit()
+            .putStringSet(KEY_DISMISSED_INSIGHTS, updated)
+            .putLong(KEY_DISMISSED_INSIGHTS_DAY, StreakEngine.epochDay(System.currentTimeMillis()))
+            .apply()
+    }
+
+    fun restoreDismissedInsights() {
+        _dismissedInsights.value = emptySet()
+        sharedPrefs.edit().remove(KEY_DISMISSED_INSIGHTS).remove(KEY_DISMISSED_INSIGHTS_DAY).apply()
+    }
+
+    private fun loadDismissedInsights(): Set<String> {
+        val day = sharedPrefs.getLong(KEY_DISMISSED_INSIGHTS_DAY, Long.MIN_VALUE)
+        if (day != StreakEngine.epochDay(System.currentTimeMillis())) return emptySet()
+        return sharedPrefs.getStringSet(KEY_DISMISSED_INSIGHTS, emptySet())?.toSet() ?: emptySet()
+    }
+
     init {
         // Seed process-wide UI preferences before the first frame so text scale, density and
         // date formatting are correct on a cold start instead of flicking to the defaults.
         com.example.data.UiPrefs.syncFrom(appSettingsManager.state.value)
 
-        checkAndCalculateDailyStreak()
+        startStreakPipeline()
 
         try {
             RecurringTransactionWorker.schedule(getApplication())
@@ -997,11 +1101,17 @@ class FinanceViewModel(
                 _budgetWarningThresholdPercent.value = settings.budgetWarningThresholdPercent
                 _autoSuggestCategory.value = settings.autoSuggestCategory
                 _soundFeedbackEnabled.value = settings.soundFeedbackEnabled
+                _streakRule.value = settings.streakRule
+                _streakCelebration.value = settings.streakCelebration
+                _streakFreezesEnabled.value = settings.streakFreezesEnabled
+                _showDashboardStreak.value = settings.showDashboardStreak
+                _insightsOnDashboard.value = settings.insightsOnDashboard
+                _insightSensitivity.value = com.example.ui.insights.InsightSensitivity.fromString(settings.insightSensitivity)
                 com.example.data.UiPrefs.syncFrom(settings)
                 syncRowMask()
             }
         }
-        _userName.value = sharedPrefs.getString("user_name", "Vivek Singh") ?: "Vivek Singh"
+        _userName.value = sharedPrefs.getString("user_name", null)?.takeIf { it.isNotBlank() }
         val savedImageUri = sharedPrefs.getString("user_profile_image_uri", null)
         if (!savedImageUri.isNullOrBlank()) {
             val localFile = File(getApplication<Application>().filesDir, "user_profile_avatar.jpg")
@@ -1042,10 +1152,10 @@ class FinanceViewModel(
                 _userProfileImageUri.value = savedImageUri
             }
         }
-        _userDob.value = sharedPrefs.getString("user_dob", "24 December 1999") ?: "24 December 1999"
-        _userJob.value = sharedPrefs.getString("user_job", "Successor Designer") ?: "Successor Designer"
-        _userMonthlyIncome.value = sharedPrefs.getString("user_monthly_income", "500 - 3000 / year") ?: "500 - 3000 / year"
-        _userGender.value = sharedPrefs.getString("user_gender", "Male") ?: "Male"
+        _userDob.value = sharedPrefs.getString("user_dob", "") ?: ""
+        _userJob.value = sharedPrefs.getString("user_job", "") ?: ""
+        _userMonthlyIncome.value = sharedPrefs.getString("user_monthly_income", "") ?: ""
+        _userGender.value = sharedPrefs.getString("user_gender", "") ?: ""
         val budgetCur = sharedPrefs.getString("monthly_budget_currency", null)
             ?: sharedPrefs.getString("selected_currency_code", "INR") ?: "INR"
         val budgetMinor = if (sharedPrefs.contains("monthly_budget")) {
@@ -1753,6 +1863,12 @@ class FinanceViewModel(
                 Log.w(TAG, "Failed to delete cacheDir contents during clearAllData", e)
             }
             withContext(Dispatchers.Main) {
+                // A wipe starts the streak over; today still counts because the user is here.
+                _checkInDays.value = emptySet()
+                persistCheckInDays(emptySet())
+                sharedPrefs.edit().remove(KEY_STREAK_CELEBRATED_DAY).apply()
+                recordCheckIn()
+                restoreDismissedInsights()
                 _toastMessage.value = "All data cleared successfully"
             }
         }
@@ -2035,8 +2151,8 @@ class FinanceViewModel(
             )
         }
 
-        // Keep streak updated on adding transaction
-        recordDailyTransactionActivity()
+        // The streak updates itself: the new row flows through repository.allExpenses into
+        // StreakEngine, and the celebration opens if this is the first activity today.
 
         // Remember this category as the last-used one for its type, so the
         // next Add Transaction dialog can pre-select it (if the "Remember
@@ -2115,7 +2231,6 @@ class FinanceViewModel(
             _undoSnapshot = emptyList()
             _undoDeleteVisible.value = false
             _toastMessage.value = if (toRestore.size == 1) "Transaction restored" else "${toRestore.size} transactions restored"
-            recordDailyTransactionActivity()
         }
     }
 
@@ -2173,7 +2288,6 @@ class FinanceViewModel(
                     note = note,
                     currencyCode = cur
                 )
-                recordDailyTransactionActivity()
                 val symbol = _selectedCurrencySymbol.value
                 val msg = "Transferred %s%,.2f successfully".format(symbol, amount)
                 _toastMessage.value = msg
@@ -2226,7 +2340,6 @@ class FinanceViewModel(
                 }
 
                 if (imported > 0) {
-                    recordDailyTransactionActivity()
                     repository.syncAllAccountBalances()
                 }
 
@@ -2913,10 +3026,10 @@ class FinanceViewModel(
             if (prof != null) {
                 val name = prof.optString("userName", "")
                 val img = prof.optString("userProfileImageUri", "")
-                val dob = prof.optString("userDob", "24 December 1999")
-                val job = prof.optString("userJob", "Successor Designer")
-                val inc = prof.optString("userMonthlyIncome", "500 - 3000 / year")
-                val gen = prof.optString("userGender", "Male")
+                val dob = prof.optString("userDob", "")
+                val job = prof.optString("userJob", "")
+                val inc = prof.optString("userMonthlyIncome", "")
+                val gen = prof.optString("userGender", "")
 
                 _userName.value = if (name.isNotBlank()) name else null
                 _userProfileImageUri.value = if (img.isNotBlank()) img else null
