@@ -141,3 +141,14 @@ Before making changes:
 ## License
 
 No license file is currently included in this repository. Unless a license is added, all rights remain with the repository owner and reuse, redistribution, and modification are not automatically granted.
+
+---
+
+## Creator & Brand
+
+**Created and maintained by Vivek Singh**  
+**Glow Labs** — independent software projects and product experiments.
+
+- GitHub: [@Vvixek-Personal](https://github.com/Vvixek-Personal)
+
+© 2026 Vivek Singh · Glow Labs. All rights reserved unless a separate license in this repository states otherwise.
