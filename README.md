@@ -1,4 +1,35 @@
+<div align="center">
+
 # Financer Pro
+
+### Personal finance tracking with on-device records, visual insights and thoughtful customization.
+
+<sub>ACTIVE DEVELOPMENT · A project by **Vivek Singh / Glow Labs**</sub>
+
+<br/><br/>
+
+<img src="https://img.shields.io/badge/KOTLIN-ANDROID-7F52FF?style=for-the-badge" alt="KOTLIN ANDROID" />
+<img src="https://img.shields.io/badge/JETPACK-COMPOSE-4285F4?style=for-the-badge" alt="JETPACK COMPOSE" />
+<img src="https://img.shields.io/badge/ROOM-DATABASE-59666C?style=for-the-badge" alt="ROOM DATABASE" />
+<img src="https://img.shields.io/badge/MIN%20SDK-24-3DDC84?style=for-the-badge" alt="MIN SDK 24" />
+
+<br/><br/>
+
+<a href="https://github.com/Vvixek-Personal/Financer-Pro"><img src="https://img.shields.io/badge/EXPLORE%20SOURCE-24292F?style=for-the-badge&logo=github&logoColor=white" alt="EXPLORE SOURCE" /></a>
+&nbsp;
+<a href="https://github.com/Vvixek-Personal/Financer-Pro#getting-started"><img src="https://img.shields.io/badge/GET%20STARTED-2563EB?style=for-the-badge&logo=rocket&logoColor=white" alt="GET STARTED" /></a>
+&nbsp;
+<a href="https://github.com/Vvixek-Personal/Financer-Pro/issues"><img src="https://img.shields.io/badge/ISSUES%20%26%20FEEDBACK-7C3AED?style=for-the-badge&logo=github&logoColor=white" alt="ISSUES & FEEDBACK" /></a>
+&nbsp;
+<a href="https://github.com/Vvixek-Personal"><img src="https://img.shields.io/badge/CONNECT%20WITH%20ME-0F766E?style=for-the-badge&logo=github&logoColor=white" alt="CONNECT WITH ME" /></a>
+
+<br/><br/>
+
+<sub>Created and maintained by **Vivek Singh · Glow Labs**</sub>
+
+</div>
+
+---
 
 A personal finance and expense-tracking Android application built with **Kotlin** and **Jetpack Compose**. Financer Pro brings transaction tracking, financial insights, and budget assistance together in a modern Android experience.
 
@@ -144,11 +175,36 @@ No license file is currently included in this repository. Unless a license is ad
 
 ---
 
-## Creator & Brand
+---
 
-**Created and maintained by Vivek Singh**  
-**Glow Labs** — independent software projects and product experiments.
+## ✦ Connect with me
 
-- GitHub: [@Vvixek-Personal](https://github.com/Vvixek-Personal)
+<div align="center">
 
-© 2026 Vivek Singh · Glow Labs. All rights reserved unless a separate license in this repository states otherwise.
+<a href="https://github.com/Vvixek-Personal">
+  <img src="https://avatars.githubusercontent.com/u/291766505?v=4" alt="Vivek Singh — GitHub profile avatar" width="112" />
+</a>
+
+### Vivek Singh
+
+**Glow Labs** · Independent software projects and product experiments
+
+<a href="https://github.com/Vvixek-Personal">
+  <img src="https://img.shields.io/badge/GITHUB-@Vvixek-Personal-181717?style=for-the-badge&logo=github&logoColor=white" alt="Visit Vivek Singh on GitHub" />
+</a>
+&nbsp;
+<a href="https://github.com/Vvixek-Personal?tab=repositories">
+  <img src="https://img.shields.io/badge/ALL%20PROJECTS-EXPLORE-4C6EF5?style=for-the-badge&logo=github&logoColor=white" alt="Explore all public repositories" />
+</a>
+
+<br/><br/>
+
+[GitHub Profile](https://github.com/Vvixek-Personal) · [All Repositories](https://github.com/Vvixek-Personal?tab=repositories) · [Financer-Pro Source Code](https://github.com/Vvixek-Personal/Financer-Pro)
+
+<br/>
+
+<sub>Built and maintained by **Vivek Singh · Glow Labs**</sub>
+
+</div>
+
+© 2026 Vivek Singh · Glow Labs.
