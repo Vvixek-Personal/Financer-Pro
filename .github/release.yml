@@ -1,0 +1,33 @@
+changelog:
+  exclude:
+    labels:
+      - skip-changelog
+      - ignore-for-release
+  categories:
+    - title: "✨ New features"
+      labels:
+        - feature
+        - enhancement
+    - title: "🐛 Bug fixes"
+      labels:
+        - bug
+        - bugfix
+        - fix
+    - title: "🎨 UI and design"
+      labels:
+        - ui
+        - design
+    - title: "⚡ Performance"
+      labels:
+        - performance
+    - title: "🧹 Maintenance and dependencies"
+      labels:
+        - maintenance
+        - chore
+        - dependencies
+    - title: "📚 Documentation"
+      labels:
+        - documentation
+    - title: "Other changes"
+      labels:
+        - "*"
