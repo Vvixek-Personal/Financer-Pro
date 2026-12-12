@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "0 0 * * *"
   workflow_dispatch:
+    inputs:
+      release_now:
+        description: "Publish an update now, without waiting for the 15-day interval (app changes are still required)."
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -27,6 +33,7 @@ jobs:
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_NOW: ${{ inputs.release_now }}
         shell: bash
         run: |
           set -euo pipefail
@@ -45,7 +52,7 @@ jobs:
           AGE_SECONDS=$((NOW_EPOCH - PUBLISHED_EPOCH))
           MIN_INTERVAL_SECONDS=$((15 * 24 * 60 * 60))
 
-          if (( AGE_SECONDS < MIN_INTERVAL_SECONDS )); then
+          if [[ "$RELEASE_NOW" != "true" ]] && (( AGE_SECONDS < MIN_INTERVAL_SECONDS )); then
             echo "should_release=false" >> "$GITHUB_OUTPUT"
             echo "skip_reason=The latest release is less than 15 days old." >> "$GITHUB_OUTPUT"
             echo "Skipped: latest release $PREVIOUS_TAG was published at $PUBLISHED_AT; the 15-day interval has not elapsed." >> "$GITHUB_STEP_SUMMARY"
