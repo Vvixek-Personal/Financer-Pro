@@ -104,17 +104,31 @@ app/src/main/java/com/example/
 
 Database schema snapshots are stored under app/schemas. When changing a Room entity, update its migration and schema snapshot together.
 
-## Automatic Android releases
+## Scheduled Android releases
 
-Every push to `main` triggers [GitHub Actions](.github/workflows/android-release.yml). The workflow builds a versioned debug APK from that source commit, creates a GitHub Release, and attaches the APK automatically.
+Financer Pro's Android release workflow checks the repository on a daily schedule, but it **builds and publishes only when both conditions are met**:
 
-- **Latest build:** [Download from Releases](https://github.com/Vvixek-Personal/Financer-Pro/releases/latest)
-- **All versions:** [Release history](https://github.com/Vvixek-Personal/Financer-Pro/releases)
-- **Version format:** `vMAJOR.MINOR.PATCH`, starting from the app's current version (1.31) and incrementing for each workflow run.
-- **Release notes:** generated from the commit subjects included in the build.
+1. At least **15 full days** have passed since the last published release.
+2. Android app source or Android build configuration has changed since that release.
 
-These are CI-generated debug APKs for testing and direct installation. They are not production-signed Play Store builds. The repository does not currently include the Gradle wrapper script; the CI workflow installs the compatible Gradle distribution itself.
+README edits, documentation-only changes and workflow-only changes do not create a new APK release. When either condition is not met, the workflow exits before setting up the Android build.
 
+Each release automatically:
+- Increments the patch version and Android version code.
+- Builds a versioned debug APK from the selected source commit.
+- Adds a source-change summary, changed-file list, commit references and APK SHA-256 checksum.
+- Uses GitHub's generated release notes for merged pull requests, with categories configured in [`.github/release.yml`](.github/release.yml).
+- Publishes the APK as a GitHub Release asset.
+
+Release tags use `vMAJOR.MINOR.PATCH`. Download the [latest release](https://github.com/Vvixek-Personal/Financer-Pro/releases/latest) or browse the [release history](https://github.com/Vvixek-Personal/Financer-Pro/releases).
+
+### Getting better changelogs
+
+For detailed, readable release descriptions, use pull requests for app changes and apply labels such as `feature`, `bug`, `ui`, `performance` or `documentation`. GitHub groups merged PR titles using those labels. For direct commits, use descriptive subjects such as `feat: add monthly spending chart`, `fix: correct transaction totals` or `ui: improve scanner result screen`.
+
+The workflow also lists actual changed app files and links to the full code comparison. It does not invent feature descriptions from vague commit messages.
+
+**Build type:** CI-generated debug APK for testing and direct installation; not a production-signed Play Store build.
 ## License
 
 No LICENSE file is currently present. All rights remain with the respective copyright holder unless a license is added.
