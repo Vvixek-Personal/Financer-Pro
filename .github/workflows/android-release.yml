@@ -1,0 +1,156 @@
+name: Financer Pro Android Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish Financer Pro APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source and release history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install compatible Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+
+      - name: Calculate version and prepare release notes
+        id: release_info
+        shell: bash
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+
+          BASE_VERSION="$(sed -nE 's/.*releaseVersionName"\)\.orElse\("([^"]+)"\).*/\1/p' app/build.gradle.kts | head -n 1)"
+          BASE_VERSION_CODE="$(sed -nE 's/.*releaseVersionCode"\)\.orElse\("([0-9]+)"\).*/\1/p' app/build.gradle.kts | head -n 1)"
+
+          if [[ -z "$BASE_VERSION" || -z "$BASE_VERSION_CODE" ]]; then
+            echo "::error::Could not read the app's baseline version from app/build.gradle.kts."
+            exit 1
+          fi
+
+          IFS='.' read -r MAJOR MINOR BASE_PATCH <<< "$BASE_VERSION"
+          BASE_PATCH="${BASE_PATCH:-0}"
+          NEXT_PATCH=$((BASE_PATCH + RUN_NUMBER))
+          NEXT_VERSION="${MAJOR}.${MINOR}.${NEXT_PATCH}"
+          NEXT_TAG="v${NEXT_VERSION}"
+          NEXT_VERSION_CODE=$((BASE_VERSION_CODE + RUN_NUMBER))
+
+          echo "version=$NEXT_VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$NEXT_TAG" >> "$GITHUB_OUTPUT"
+          echo "version_code=$NEXT_VERSION_CODE" >> "$GITHUB_OUTPUT"
+
+          PREVIOUS_TAG="$(git tag --list 'v[0-9]*' --sort=-version:refname | head -n 1)"
+          if [[ -z "$PREVIOUS_TAG" ]]; then
+            PREVIOUS_TAG="$(git tag --sort=-version:refname | head -n 1)"
+          fi
+
+          {
+            echo "# Financer Pro $NEXT_TAG"
+            echo
+            echo "An automatically generated Android debug build from the source commit shown below."
+            echo
+            echo "## Changes in this release"
+            echo
+          } > RELEASE_NOTES.md
+
+          if [[ -n "$PREVIOUS_TAG" ]]; then
+            git log --max-count=30 --pretty=format:'%h%x09%s' "$PREVIOUS_TAG..$GITHUB_SHA" > COMMITS.txt
+          else
+            git log --max-count=30 --pretty=format:'%h%x09%s' "$GITHUB_SHA" > COMMITS.txt
+          fi
+
+          if [[ -s COMMITS.txt ]]; then
+            while IFS=$'\t' read -r HASH SUBJECT; do
+              [[ -z "$SUBJECT" ]] && continue
+              DETAIL="${SUBJECT#*: }"
+              case "$SUBJECT" in
+                feat:*|feature:*) echo "- **New feature:** $DETAIL (`$HASH`)" >> RELEASE_NOTES.md ;;
+                fix:*|bugfix:*) echo "- **Bug fix:** $DETAIL (`$HASH`)" >> RELEASE_NOTES.md ;;
+                perf:*) echo "- **Performance:** $DETAIL (`$HASH`)" >> RELEASE_NOTES.md ;;
+                refactor:*) echo "- **Code improvement:** $DETAIL (`$HASH`)" >> RELEASE_NOTES.md ;;
+                ui:*|design:*) echo "- **UI improvement:** $DETAIL (`$HASH`)" >> RELEASE_NOTES.md ;;
+                docs:*) echo "- **Documentation:** $DETAIL (`$HASH`)" >> RELEASE_NOTES.md ;;
+                test:*|ci:*|build:*) echo "- **Build and tests:** $DETAIL (`$HASH`)" >> RELEASE_NOTES.md ;;
+                chore:*) echo "- **Maintenance:** $DETAIL (`$HASH`)" >> RELEASE_NOTES.md ;;
+                *) echo "- $SUBJECT (`$HASH`)" >> RELEASE_NOTES.md ;;
+              esac
+            done < COMMITS.txt
+          else
+            echo "- No commit subjects were found for this range." >> RELEASE_NOTES.md
+          fi
+
+          {
+            echo
+            echo "## Build information"
+            echo
+            echo "- **App version:** $NEXT_VERSION"
+            echo "- **Android version code:** $NEXT_VERSION_CODE"
+            echo "- **Branch:** $GITHUB_REF_NAME"
+            echo "- **Source commit:** [${GITHUB_SHA:0:7}](https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA})"
+            echo "- **APK:** `Financer-Pro-$NEXT_TAG.apk`"
+            echo
+            echo "This is a CI-generated debug APK for testing and direct installation. It is not a production-signed Play Store build."
+            echo
+            echo "Release notes are generated from commit subjects. Use descriptive messages such as `feat: ...`, `fix: ...` and `ui: ...` for clearer summaries."
+          } >> RELEASE_NOTES.md
+
+      - name: Create temporary CI debug signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -v \
+            -keystore "$GITHUB_WORKSPACE/debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -noprompt
+
+      - name: Build versioned debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          gradle :app:assembleDebug --no-daemon \
+            -PreleaseVersionName="${{ steps.release_info.outputs.version }}" \
+            -PreleaseVersionCode="${{ steps.release_info.outputs.version_code }}"
+
+          APK_SOURCE="app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK_SOURCE"
+          mkdir -p release
+          cp "$APK_SOURCE" "release/Financer-Pro-${{ steps.release_info.outputs.tag }}.apk"
+          APK_SHA256="$(sha256sum "release/Financer-Pro-${{ steps.release_info.outputs.tag }}.apk" | cut -d ' ' -f 1)"
+          echo >> RELEASE_NOTES.md
+          echo "- **APK SHA-256:** `$APK_SHA256`" >> RELEASE_NOTES.md
+          cat RELEASE_NOTES.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish GitHub Release with APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_info.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Financer Pro ${{ steps.release_info.outputs.tag }}
+          body_path: RELEASE_NOTES.md
+          files: release/Financer-Pro-${{ steps.release_info.outputs.tag }}.apk
+          fail_on_unmatched_files: true
