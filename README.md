@@ -9,6 +9,11 @@
   <img src="https://img.shields.io/github/issues/Vvixek-Personal/Financer-Pro?style=for-the-badge&logo=github&label=issues" alt="Open issues" />
   <img src="https://img.shields.io/github/last-commit/Vvixek-Personal/Financer-Pro/main?style=for-the-badge&logo=github&label=last%20commit" alt="Last commit" />
   <img src="https://img.shields.io/github/contributors/Vvixek-Personal/Financer-Pro?style=for-the-badge&logo=github&label=contributors" alt="Contributors" />
+
+  <img src="https://img.shields.io/github/repo-size/Vvixek-Personal/Financer-Pro?style=for-the-badge&label=repo%20size" alt="Repository size" />
+  <img src="https://img.shields.io/github/languages/top/Vvixek-Personal/Financer-Pro?style=for-the-badge&label=primary%20language" alt="Primary language" />
+
+  <a href="https://github.com/Vvixek-Personal/Financer-Pro/releases/latest"><img src="https://img.shields.io/github/v/release/Vvixek-Personal/Financer-Pro?style=for-the-badge&label=latest%20release" alt="Latest release" /></a>
 </p>
 <!-- GLOW-LABS-README-HERO:END -->
 
@@ -118,6 +123,14 @@ app/src/main/java/com/example/
 
 Database schema snapshots are stored under app/schemas. When changing a Room entity, update its migration and schema snapshot together.
 
+## Latest published Android build
+
+The latest published GitHub release is **v1.31.1**. Download the APK directly: [Financer-Pro-v1.31.1.apk](https://github.com/Vvixek-Personal/Financer-Pro/releases/download/v1.31.1/Financer-Pro-v1.31.1.apk) · [View release notes and history](https://github.com/Vvixek-Personal/Financer-Pro/releases).
+
+This is a CI-generated **debug APK for testing**, not a production-signed Play Store build. For an Android update, verify the package ID, version code and signing certificate before installing it over an existing app.
+
+
+
 ## Builds and releases
 
 The scheduled Android APK publishing workflow has been removed. Normal pushes, pull requests and README changes do not automatically build or publish a new release. Any previously published releases and APK assets remain available on the [GitHub Releases page](https://github.com/Vvixek-Personal/Financer-Pro/releases).
@@ -130,10 +143,13 @@ To distribute a new version, build a release-signed APK with the app's persisten
 
 No LICENSE file is currently present. All rights remain with the respective copyright holder unless a license is added.
 
-## Creator
+## Maintainer & project links
 
-**Vivek Singh** · **Glow Labs**
+Built by **Vivek Singh** · **Glow Labs**.
 
-GitHub: [@Vvixek-Personal](https://github.com/Vvixek-Personal)
+- **Repository:** [Financer-Pro](https://github.com/Vvixek-Personal/Financer-Pro)
+- **Issues and feedback:** [Open an issue](https://github.com/Vvixek-Personal/Financer-Pro/issues)
+- **Releases:** [View all releases](https://github.com/Vvixek-Personal/Financer-Pro/releases)
+- **GitHub profile:** [@Vvixek-Personal](https://github.com/Vvixek-Personal)
 
 © 2026 Vivek Singh · Glow Labs.
