@@ -1,21 +1,23 @@
 <!-- GLOW-LABS-README-HERO:START -->
 <p align="center">
-  <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=205&section=header&color=0%3A064E3B%2C100%3A0F766E&text=Financer%20Pro&fontSize=52&fontColor=FFFFFF&fontAlignY=36&desc=Personal%20finance%2C%20made%20clearer&descAlignY=58&animation=fadeIn" alt="Financer Pro banner" />
+  <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=220&section=header&color=0%3A064E3B%2C100%3A0F766E&text=Financer%20Pro&fontSize=54&fontColor=FFFFFF&fontAlignY=36&desc=Personal%20finance%2C%20made%20clearer&descAlignY=60&animation=fadeIn" alt="Financer Pro banner" />
 </p>
 <p align="center">
   <a href="https://github.com/Vvixek-Personal/Financer-Pro"><img src="https://img.shields.io/github/stars/Vvixek-Personal/Financer-Pro?style=for-the-badge&logo=github&label=stars" alt="GitHub stars" /></a>
-  <img src="https://img.shields.io/github/commit-activity/t/Vvixek-Personal/Financer-Pro?style=for-the-badge&logo=git&label=total%20commits" alt="Total commits" />
+  <img src="https://img.shields.io/github/commit-activity/t/Vvixek-Personal/Financer-Pro?style=for-the-badge&logo=git&label=commit%20activity" alt="Commit activity" />
   <img src="https://img.shields.io/github/forks/Vvixek-Personal/Financer-Pro?style=for-the-badge&logo=github&label=forks" alt="Forks" />
   <img src="https://img.shields.io/github/issues/Vvixek-Personal/Financer-Pro?style=for-the-badge&logo=github&label=issues" alt="Open issues" />
   <img src="https://img.shields.io/github/last-commit/Vvixek-Personal/Financer-Pro/main?style=for-the-badge&logo=github&label=last%20commit" alt="Last commit" />
   <img src="https://img.shields.io/github/contributors/Vvixek-Personal/Financer-Pro?style=for-the-badge&logo=github&label=contributors" alt="Contributors" />
-
-  <img src="https://img.shields.io/github/repo-size/Vvixek-Personal/Financer-Pro?style=for-the-badge&label=repo%20size" alt="Repository size" />
+  <img src="https://img.shields.io/github/repo-size/Vvixek-Personal/Financer-Pro?style=for-the-badge&label=repository%20size" alt="Repository size" />
   <img src="https://img.shields.io/github/languages/top/Vvixek-Personal/Financer-Pro?style=for-the-badge&label=primary%20language" alt="Primary language" />
-
-  <a href="https://github.com/Vvixek-Personal/Financer-Pro/releases/latest"><img src="https://img.shields.io/github/v/release/Vvixek-Personal/Financer-Pro?style=for-the-badge&label=latest%20release" alt="Latest release" /></a>
 </p>
-<p align="center"><img src="https://img.shields.io/badge/README-REFRESHED%20DEC%202026-64748B?style=for-the-badge&logo=readthedocs&logoColor=white" alt="README refreshed December 2026" /></p>
+<p align="center">
+  <a href="https://github.com/Vvixek-Personal/Financer-Pro"><img src="https://img.shields.io/badge/EXPLORE-REPOSITORY-161B22?style=for-the-badge&logo=github&logoColor=white" alt="Explore repository" /></a>
+  <a href="https://github.com/Vvixek-Personal/Financer-Pro/issues"><img src="https://img.shields.io/badge/REPORT-AN_ISSUE-E5322D?style=for-the-badge" alt="Report an issue" /></a>
+  <a href="https://github.com/Vvixek-Personal/Financer-Pro/releases"><img src="https://img.shields.io/badge/VIEW-RELEASES-238636?style=for-the-badge&logo=github&logoColor=white" alt="View releases" /></a>
+</p>
+<p align="center"><strong>Vivek Singh · Glow Labs</strong> &nbsp; <img src="https://img.shields.io/badge/DOCS-26%20DEC%202026-64748B?style=flat-square" alt="Documentation refreshed 26 December 2026" /></p>
 <!-- GLOW-LABS-README-HERO:END -->
 
 <div align="center">
@@ -146,7 +148,7 @@ No LICENSE file is currently present. All rights remain with the respective copy
 
 ## Maintainer & project links
 
-> **Documentation refreshed:** 17 December 2026. This README was checked against the current `main` branch; use the linked Releases page to confirm which packaged builds are published.
+> **Documentation refreshed:** 26 December 2026. This README was checked against the current `main` branch; use the linked Releases page to confirm which packaged builds are published.
 
 Maintained by **Vivek Singh** · **Glow Labs**.
 
