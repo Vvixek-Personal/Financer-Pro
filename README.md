@@ -164,3 +164,21 @@ Maintained by **Vivek Singh** · **Glow Labs**.
 - **GitHub:** [@Vvixek-Personal](https://github.com/Vvixek-Personal)
 - **Studio:** Glow Labs
 
+---
+
+## Additional project notes
+
+
+## Engineering and maintenance notes
+
+### Data integrity
+
+Financial applications need consistent treatment of amounts, currencies, dates and account balances. Prefer precise numeric representations over floating-point arithmetic for money, and keep calculations in a well-defined domain/data layer. When changing persisted models, provide a migration and retain compatibility with existing user data.
+
+### Practical verification
+
+Before merging a change, check the affected screen, empty and populated states, data persistence after process restart, and any related export or restore flow. Test recurring items and date-based summaries across month and year boundaries where applicable.
+
+### Release discipline
+
+Use a monotonically increasing version code for Android updates and preserve the same signing identity across releases. Review the generated APK and release notes before publishing. Repository documentation changes alone should not trigger an application release.
